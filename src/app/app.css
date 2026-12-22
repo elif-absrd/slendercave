@@ -1,0 +1,1703 @@
+:root {
+  --color-canvas: #050302;
+  --color-surface: #211d17;
+  --color-surface-raised: #120a06;
+  --color-accent: #d9d3c7;
+  --color-accent-rgb: 217 211 199;
+  --color-border: rgb(217 211 199 / 55%);
+  --color-text: #f5f1e8;
+  --color-text-muted: #ddd5c8;
+  --color-focus: #ffffff;
+  --color-focus-guard: #12100c;
+  color: var(--color-text);
+  background: var(--color-canvas);
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  min-width: 320px;
+  max-width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  color-scheme: dark;
+}
+
+body {
+  width: 100%;
+  min-width: 320px;
+  max-width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-color: var(--color-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px var(--color-focus-guard);
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.app-shell {
+  display: flex;
+  width: 100%;
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--color-canvas);
+  flex-direction: column;
+}
+
+.app-shell__scene {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  flex: 1 1 auto;
+}
+
+.app-shell__scene-frame {
+  isolation: isolate;
+  background: var(--color-canvas);
+}
+
+.portfolio-chrome {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  min-width: 0;
+  height: 48px;
+  padding-inline: clamp(0.75rem, 2vw, 1.5rem);
+  border-bottom: 1px solid rgb(var(--color-accent-rgb) / 28%);
+  color: var(--color-text);
+  background: var(--color-canvas);
+  align-items: center;
+  flex: 0 0 48px;
+  gap: clamp(0.75rem, 3vw, 3rem);
+  font-family: "IBM Plex Mono", "Roboto Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.portfolio-chrome__brand {
+  flex: 0 0 auto;
+  color: var(--color-text);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  text-transform: lowercase;
+}
+
+.portfolio-chrome__navigation {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  align-items: stretch;
+  flex: 1 1 auto;
+  gap: clamp(0.15rem, 1vw, 0.75rem);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent) var(--color-surface-raised);
+}
+
+.portfolio-chrome__control {
+  position: relative;
+  min-width: max-content;
+  padding: 0.45rem 0.65rem;
+  border: 0;
+  color: var(--color-text);
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.portfolio-chrome__control::after {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.2rem;
+  left: 0.65rem;
+  height: 2px;
+  background: var(--color-accent);
+  content: "";
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition:
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
+}
+
+.portfolio-chrome__control:hover,
+.portfolio-chrome__control[aria-pressed="true"] {
+  color: var(--color-accent);
+  background: var(--color-surface-raised);
+}
+
+.portfolio-chrome__control:hover::after,
+.portfolio-chrome__control[aria-pressed="true"]::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.portfolio-chrome__control:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (min-width: 64rem) {
+  .app-shell__scene-frame {
+    background-color: var(--color-canvas);
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgb(245 241 232 / 5%) 0,
+      rgb(245 241 232 / 5%) 1px,
+      transparent 1px,
+      transparent 7px
+    );
+  }
+}
+
+@media (max-width: 39.999rem) {
+  .portfolio-chrome {
+    height: auto;
+    min-height: 96px;
+    padding:
+      max(0.25rem, env(safe-area-inset-top))
+      max(0.5rem, env(safe-area-inset-right))
+      0.25rem
+      max(0.5rem, env(safe-area-inset-left));
+    overflow: hidden;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .portfolio-chrome__brand {
+    display: flex;
+    min-width: 0;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .portfolio-chrome__navigation {
+    display: grid;
+    min-width: 0;
+    overflow: hidden;
+    flex: 1 0 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.125rem;
+  }
+
+  .portfolio-chrome__control {
+    width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.25rem;
+    line-height: 1.1;
+    white-space: normal;
+  }
+
+  .portfolio-chrome__control::after {
+    right: 0.25rem;
+    left: 0.25rem;
+  }
+}
+
+.basement-canvas {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  place-items: center;
+}
+
+.basement-canvas__viewport {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-canvas);
+}
+
+.basement-canvas__viewport canvas {
+  display: block;
+}
+
+.basement-canvas__static-fallback {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: fill;
+  user-select: none;
+  pointer-events: none;
+}
+
+.hotspot-overlay {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hotspot-overlay__button {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  color: #fff8df;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.hotspot-overlay__button:focus-visible {
+  outline: none;
+}
+
+.hotspot-overlay__visual-bounds {
+  position: absolute;
+  border: 2px solid transparent;
+  border-radius: 0.4rem;
+  pointer-events: none;
+}
+
+.hotspot-overlay__button:hover .hotspot-overlay__visual-bounds,
+.hotspot-overlay__button:focus-visible .hotspot-overlay__visual-bounds {
+  border-color: var(--color-focus);
+  background: rgb(18 16 12 / 18%);
+  box-shadow:
+    0 0 0 2px rgb(18 16 12 / 80%),
+    0 0 0 4px var(--color-focus);
+}
+
+.hotspot-overlay__button:disabled {
+  cursor: not-allowed;
+}
+
+.hotspot-overlay__label {
+  position: absolute;
+  bottom: 0.25rem;
+  left: 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: min(14rem, 90vw);
+  padding: 0.3rem 0.45rem;
+  border-radius: 0.25rem;
+  background: rgb(18 16 12 / 88%);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  opacity: 0;
+  transform: translate(-50%, 0.25rem);
+  transition:
+    opacity 120ms ease-out,
+    transform 120ms ease-out;
+}
+
+.hotspot-overlay__button:hover .hotspot-overlay__label,
+.hotspot-overlay__button:focus-visible .hotspot-overlay__label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.orientation-control {
+  position: absolute;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  z-index: 2;
+  display: none;
+  width: min(19rem, calc(100% - 1.5rem));
+  padding: 0.65rem;
+  border: 1px solid rgb(var(--color-accent-rgb) / 55%);
+  border-radius: 0.5rem;
+  background: rgb(18 16 12 / 90%);
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 35%);
+  pointer-events: none;
+}
+
+.orientation-control__status {
+  margin: 0;
+  color: #fff8df;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.orientation-control__button {
+  min-width: 44px;
+  min-height: 44px;
+  margin-top: 0.55rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 0.4rem;
+  color: #fff8df;
+  background: #342b1d;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.orientation-control__button:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 48rem) {
+  .orientation-control {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.scene-transition-back {
+  position: absolute;
+  top: max(0.75rem, env(safe-area-inset-top));
+  left: max(0.75rem, env(safe-area-inset-left));
+  z-index: 4;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 0.3rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.in-scene-content-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(0.5rem, 2.5vw, 2rem);
+  overflow: hidden;
+  place-items: center;
+  pointer-events: none;
+}
+
+.in-scene-content-layer--monitor {
+  padding-inline: clamp(0.5rem, 5vw, 4rem);
+}
+
+.in-scene-content-surface {
+  display: grid;
+  width: min(48rem, 100%);
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgb(var(--color-accent-rgb) / 65%);
+  border-radius: 0.5rem;
+  color: var(--color-text);
+  background: rgb(18 16 12 / 96%);
+  box-shadow:
+    0 1rem 3rem rgb(0 0 0 / 58%),
+    inset 0 0 1.5rem rgb(var(--color-accent-rgb) / 7%);
+  grid-template-rows: auto minmax(0, 1fr);
+  pointer-events: auto;
+}
+
+.in-scene-content-surface--monitor {
+  width: min(56rem, 100%);
+  border-color: var(--color-accent);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 1.5%) 0 1px,
+      transparent 1px 4px
+    ),
+    rgb(10 7 5 / 97%);
+}
+
+.in-scene-content-surface__header {
+  display: flex;
+  min-width: 0;
+  padding: 0.65rem clamp(0.65rem, 2vw, 1rem);
+  border-bottom: 1px solid rgb(var(--color-accent-rgb) / 45%);
+  background: rgb(33 29 23 / 98%);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.in-scene-content-surface--monitor .in-scene-content-surface__header {
+  border-bottom-color: var(--color-accent);
+  background: rgb(12 8 5 / 98%);
+}
+
+.in-scene-content-surface__header h2 {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-focus);
+  font-size: clamp(1.05rem, 2.5vw, 1.55rem);
+  line-height: 1.2;
+}
+
+.in-scene-content-surface--monitor .in-scene-content-surface__header h2 {
+  color: var(--color-accent);
+}
+
+.in-scene-content-surface__back {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-focus);
+  border-radius: 0.3rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  cursor: pointer;
+  flex: none;
+}
+
+.in-scene-content-surface--monitor .in-scene-content-surface__back {
+  border-color: var(--color-accent);
+}
+
+.in-scene-content-surface__scroll-region {
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(0.75rem, 2.5vw, 1.25rem)
+    clamp(0.75rem, 3vw, 1.5rem)
+    max(1.5rem, env(safe-area-inset-bottom));
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 40rem), (max-height: 32rem) {
+  .in-scene-content-layer {
+    padding: 0.5rem;
+    place-items: stretch;
+  }
+
+  .in-scene-content-surface {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+  }
+
+  .in-scene-content-surface__header {
+    padding:
+      max(0.35rem, env(safe-area-inset-top))
+      max(0.5rem, env(safe-area-inset-right))
+      0.35rem
+      max(0.5rem, env(safe-area-inset-left));
+  }
+}
+
+.profile-content {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.profile-content__section {
+  padding: 1rem;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 3%);
+}
+
+.profile-content__section > h3,
+.profile-content__skill-group > h4 {
+  margin-block: 0 0.75rem;
+}
+
+.profile-content__section > :last-child,
+.profile-content__skill-group > :last-child {
+  margin-block-end: 0;
+}
+
+.profile-content__skill-group + .profile-content__skill-group {
+  margin-block-start: 1rem;
+}
+
+.projects-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.project-card {
+  padding: 1rem;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 4%);
+}
+
+.project-card > :first-child {
+  margin-top: 0;
+}
+
+.project-card > :last-child {
+  margin-bottom: 0;
+}
+
+.project-card__status {
+  width: fit-content;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.project-card a {
+  color: var(--color-accent);
+}
+
+.basement-canvas__fallback-notice {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  z-index: 1;
+  width: min(32rem, calc(100% - 2rem));
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgb(var(--color-accent-rgb) / 55%);
+  border-radius: 0.4rem;
+  color: #fff8df;
+  background: rgb(18 16 12 / 92%);
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.error-fallback {
+  max-width: 42rem;
+  padding: 1rem;
+  border: 1px solid rgb(var(--color-accent-rgb) / 55%);
+  border-radius: 0.5rem;
+  color: #f5f1e8;
+  background: #211d17;
+}
+
+.error-fallback > h2 {
+  margin-block-start: 0;
+}
+
+.error-fallback__diagnostics {
+  margin-block-start: 1rem;
+}
+
+.error-fallback__diagnostics pre {
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.application-error-fallback {
+  display: grid;
+  min-height: 100vh;
+  padding: 1rem;
+  place-items: center;
+}
+
+.optional-image-fallback {
+  display: grid;
+  min-height: 6rem;
+  padding: 1rem;
+  border: 1px dashed rgb(255 255 255 / 35%);
+  color: #ddd5c8;
+  background: #2b2721;
+  place-items: center;
+  text-align: center;
+}
+
+/*
+ * Full-screen arcade cabinet. Panel positions are percentages of the
+ * 1672 x 941 cabinet artwork so the HTML stays aligned with the drawn screen.
+ */
+.arcade-terminal-layer {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at center, rgb(5 3 2 / 45%) 0%, rgb(5 3 2 / 78%) 100%);
+  place-items: center;
+  cursor: pointer;
+  animation: arcade-cabinet-fade 220ms ease-out;
+}
+
+.arcade-terminal-surface {
+  position: relative;
+  width: min(100%, calc((100dvh - 1rem) * 1672 / 941));
+  aspect-ratio: 1672 / 941;
+  /* Only the cabinet silhouette receives clicks; the rest falls through to the backdrop. */
+  clip-path: polygon(9.87% 0, 90.01% 0, 94.8% 79.17%, 99.28% 87.14%, 99.28% 100%, 0.72% 100%, 0.72% 87.14%, 5.38% 79.17%);
+  color: var(--color-text);
+  container-type: inline-size;
+  cursor: default;
+  font-family: "IBM Plex Mono", "Roboto Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 1.35cqw;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  user-select: none;
+  animation: arcade-cabinet-rise 260ms ease-out;
+}
+
+.arcade-terminal-surface__cabinet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.arcade-terminal-surface__title {
+  position: absolute;
+  top: 12.75%;
+  left: 25%;
+  width: 50%;
+  height: 3.4%;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-accent);
+  font-size: 1.05cqw;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  /* 3.4% of the cabinet height expressed in width units (941 / 1672). */
+  line-height: 1.91cqw;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 0.6cqw rgb(var(--color-accent-rgb) / 70%);
+  white-space: nowrap;
+}
+
+/* The heading only receives programmatic focus on open; it is not a control. */
+.arcade-terminal-surface__title:focus,
+.arcade-terminal-surface__title:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Game list: x 310..945, y 152..512 with eight drawn rows. */
+.arcade-terminal-surface__game-list {
+  position: absolute;
+  top: 16.15%;
+  left: 18.54%;
+  width: 37.98%;
+  height: 38.26%;
+  clip-path: polygon(8.66% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.arcade-content__list {
+  display: grid;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+}
+
+.arcade-content__game {
+  min-width: 0;
+  min-height: 0;
+}
+
+.arcade-content__game button {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  padding: 0 1.2cqw 0 calc(8.66% * (1 - (var(--arcade-row, 0) + 0.5) / 8) + 1.6cqw);
+  border: 0;
+  color: rgb(245 241 232 / 82%);
+  background: transparent;
+  align-items: center;
+  gap: 0.8cqw;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  text-transform: inherit;
+}
+
+.arcade-content__game button:hover {
+  color: var(--color-text);
+  background: rgb(var(--color-accent-rgb) / 12%);
+}
+
+.arcade-content__game button[aria-pressed="true"] {
+  color: #fff3e6;
+  background: linear-gradient(90deg, rgb(var(--color-accent-rgb) / 38%), rgb(var(--color-accent-rgb) / 8%));
+  text-shadow: 0 0 0.5cqw rgb(var(--color-accent-rgb) / 90%);
+}
+
+.arcade-content__game button:focus-visible {
+  outline-offset: -0.25cqw;
+}
+
+.arcade-content__marker {
+  width: 1.2cqw;
+  flex: none;
+  color: var(--color-accent);
+}
+
+.arcade-content__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arcade-content__empty {
+  display: flex;
+  height: 100%;
+  padding: 0 3cqw 0 5cqw;
+  margin: 0;
+  color: var(--color-text-muted);
+  align-items: center;
+  line-height: 1.5;
+}
+
+/* Scrollbar track: x 954..966, y 162..506. Covers the thumb painted in the artwork. */
+.arcade-terminal-surface__scrollbar {
+  position: absolute;
+  top: 17.2%;
+  left: 57.06%;
+  width: 0.72%;
+  height: 36.6%;
+  border-radius: 999px;
+  background: #0d0605;
+}
+
+.arcade-terminal-surface__scrollbar-thumb {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--color-accent);
+  box-shadow: 0 0 0.5cqw rgb(var(--color-accent-rgb) / 80%);
+  transition: top 120ms ease-out;
+}
+
+/* Preview: x 993..1355, y 150..407. */
+.arcade-terminal-surface__preview {
+  position: absolute;
+  top: 15.94%;
+  left: 59.39%;
+  width: 21.65%;
+  height: 27.31%;
+  overflow: hidden;
+  clip-path: polygon(0 0, 88.95% 0, 100% 100%, 0 100%);
+}
+
+.arcade-terminal-surface__preview article {
+  display: grid;
+  height: 100%;
+  padding: 1.4cqw 3.2cqw 1.2cqw 1.4cqw;
+  overflow: hidden;
+  align-content: start;
+  gap: 0.8cqw;
+}
+
+.arcade-terminal-surface__preview h4,
+.arcade-terminal-surface__preview p {
+  margin: 0;
+}
+
+.arcade-terminal-surface__preview h4 {
+  color: var(--color-accent);
+  font-size: 1.5cqw;
+  line-height: 1.25;
+  text-shadow: 0 0 0.5cqw rgb(var(--color-accent-rgb) / 70%);
+}
+
+.arcade-terminal-surface__preview p,
+.arcade-terminal-surface__preview-empty {
+  color: var(--color-text-muted);
+  font-size: 1.1cqw;
+  line-height: 1.5;
+  text-transform: none;
+}
+
+.arcade-terminal-surface__preview-empty {
+  padding: 1.4cqw;
+  margin: 0;
+}
+
+/* Bottom bar: x 285..1390, y 538..655, divided at x 836. */
+.arcade-terminal-surface__shortcuts {
+  position: absolute;
+  top: 57.17%;
+  left: 17.05%;
+  display: grid;
+  width: 66.09%;
+  height: 12.43%;
+  grid-template-columns: 49.86% minmax(0, 1fr);
+}
+
+.arcade-terminal-surface__status,
+.arcade-terminal-surface__action {
+  display: flex;
+  min-width: 0;
+  padding: 0 2.2cqw;
+  align-items: center;
+  gap: 1.6cqw;
+  white-space: nowrap;
+}
+
+.arcade-terminal-surface__action {
+  justify-content: center;
+  color: var(--color-text-muted);
+}
+
+.arcade-terminal-surface__counter {
+  color: var(--color-accent);
+  flex: none;
+  font-size: 1.8cqw;
+  font-weight: 800;
+  text-shadow: 0 0 0.6cqw rgb(var(--color-accent-rgb) / 80%);
+}
+
+.arcade-terminal-surface__hint {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 1cqw;
+  text-overflow: ellipsis;
+}
+
+.arcade-terminal-surface__action a {
+  padding: 0.6cqw 2.4cqw;
+  border: 0.15cqw solid var(--color-accent);
+  color: #fff3e6;
+  background: rgb(var(--color-accent-rgb) / 22%);
+  box-shadow: 0 0 1cqw rgb(var(--color-accent-rgb) / 45%);
+  font-size: 1.6cqw;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+}
+
+.arcade-terminal-surface__action a:hover {
+  background: rgb(var(--color-accent-rgb) / 40%);
+}
+
+@keyframes arcade-cabinet-fade {
+  from { opacity: 0; }
+}
+
+@keyframes arcade-cabinet-rise {
+  from { opacity: 0; transform: scale(0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-terminal-layer,
+  .arcade-terminal-surface {
+    animation: none;
+  }
+}
+
+.basketball-ball-interaction {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.basketball-ball-interaction__score {
+  position: absolute;
+  z-index: 3;
+  width: fit-content;
+  padding: 0.35rem 0.65rem;
+  margin: 0;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: rgb(18 10 6 / 86%);
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.basketball-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  border: 1px solid rgb(var(--color-accent-rgb) / 45%);
+  border-radius: 0.5rem;
+  background: #33261a;
+  user-select: none;
+}
+
+.basketball-canvas__court {
+  fill: #5b371f;
+}
+
+.basketball-canvas__backboard,
+.basketball-canvas__rim {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.basketball-canvas__backboard {
+  stroke: #f5f1e8;
+  stroke-width: 8;
+}
+
+.basketball-canvas__rim {
+  stroke: #e65f2b;
+  stroke-width: 6;
+}
+
+.basketball-canvas__trajectory {
+  fill: var(--color-accent);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.basketball-canvas__ball {
+  fill: #df6c27;
+  stroke: #2b160c;
+  stroke-width: 2;
+  cursor: grab;
+  touch-action: none;
+}
+
+.basketball-canvas__ball:active {
+  cursor: grabbing;
+}
+
+.basketball-canvas__ball:focus-visible {
+  outline: none;
+  stroke: var(--color-accent);
+  stroke-width: 5;
+}
+
+/* Loading and fatal-error states remain usable before the scene mounts. */
+.loading-interface {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  overflow: auto;
+  color: var(--color-text);
+  background: var(--color-canvas);
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.loading-interface > h1 {
+  margin-block-start: 0;
+}
+
+.loading-interface progress {
+  width: min(22rem, 100%);
+  accent-color: var(--color-focus);
+}
+
+.loading-interface button,
+.error-fallback button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--color-focus);
+  border-radius: 0.4rem;
+  color: #fff8df;
+  background: var(--color-surface-raised);
+  cursor: pointer;
+}
+
+/* Desktop content can use the available width without changing the fitted scene. */
+@media (min-width: 64.001rem) {
+  .profile-content,
+  .projects-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* Mobile content remains internally scrollable within the scene. */
+@media (max-width: 40rem), (max-height: 32rem) {
+  .profile-content,
+  .projects-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-content__section,
+  .project-card {
+    padding: 0.85rem;
+  }
+
+  .basketball-canvas {
+    min-height: 14rem;
+  }
+
+  .basement-canvas__fallback-notice {
+    top: auto;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotspot-overlay__label {
+    transform: translate(-50%, 0);
+  }
+
+  .basketball-canvas__trajectory {
+    opacity: 1;
+  }
+}
+
+/* Basketball remains a transparent, projected interaction layer over the room. */
+.basketball-room-layer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  overflow: hidden;
+  color: var(--color-text);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Timer and score sit together at the top of the court. */
+.basketball-room-layer__hud {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.basketball-room-layer__hud .basketball-ball-interaction__score {
+  position: static;
+  transform: none;
+}
+
+.basketball-room-layer__timer {
+  min-width: 3.6rem;
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: rgb(18 10 6 / 86%);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Clicking anywhere around the game returns to the room. */
+.basketball-room-layer__backdrop {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.basketball-room-layer__exit-hint {
+  position: absolute;
+  z-index: 3;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-shadow: 0 0 0.4rem rgb(0 0 0 / 90%);
+  white-space: nowrap;
+  transform: translate(-50%, 0);
+  pointer-events: none;
+}
+
+.basketball-room-layer__round-over {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0.9rem 1.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.4rem;
+  color: var(--color-text);
+  background: rgb(18 10 6 / 92%);
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.basketball-room-layer__status,
+.basketball-room-layer__error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: min(28rem, calc(100% - 1rem));
+  margin: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.basketball-room-layer__status {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-accent);
+  color: var(--color-text);
+  background: rgb(18 10 6 / 90%);
+  text-align: center;
+}
+
+.basketball-canvas.basketball-canvas--room {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  aspect-ratio: auto;
+  pointer-events: none;
+}
+
+.basketball-canvas__scoring-zone {
+  fill: rgb(var(--color-accent-rgb) / 7%);
+  stroke: rgb(var(--color-accent-rgb) / 62%);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+
+.basketball-canvas__ball-hit-target {
+  fill: transparent;
+  stroke: transparent;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.basketball-canvas__ball-hit-target:active {
+  cursor: grabbing;
+}
+
+.basketball-canvas__ball--room {
+  pointer-events: none;
+  filter: drop-shadow(0 0.35rem 0.25rem rgb(0 0 0 / 48%));
+}
+
+.basketball-canvas__ball-hit-target:focus-visible + .basketball-canvas__ball--room {
+  stroke: var(--color-focus);
+  stroke-width: 5;
+}
+
+
+/* Drag-and-throw ball. The button is the hit target; the SVG is the visible ball. */
+.basketball-room-layer__ball {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: grab;
+  place-items: center;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.basketball-room-layer__ball--held {
+  cursor: grabbing;
+}
+
+/* Slide back to the start point after each attempt. */
+.basketball-room-layer__ball--returning,
+.basketball-room-layer__shadow--returning {
+  transition: transform 350ms ease-out;
+}
+
+.basketball-room-layer__lift-track {
+  position: absolute;
+  z-index: 1;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to top, rgb(var(--color-accent-rgb) / 0%), rgb(var(--color-accent-rgb) / 55%));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.basketball-room-layer__hint {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid rgb(var(--color-accent-rgb) / 55%);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: rgb(18 10 6 / 82%);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.basketball-room-layer__swish--short,
+.basketball-room-layer__swish--long {
+  color: var(--color-text-muted);
+  text-shadow: 0 0 0.5rem rgb(0 0 0 / 90%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .basketball-room-layer__ball--returning,
+  .basketball-room-layer__shadow--returning {
+    transition: none;
+  }
+}
+
+.basketball-room-layer__ball:focus-visible {
+  outline-offset: 0;
+}
+
+.basketball-room-layer__ball-art {
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Soft contact shadow on the floor under the ball. */
+.basketball-room-layer__shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 85%), rgb(0 0 0 / 0%));
+  pointer-events: none;
+}
+
+.basketball-room-layer__swish {
+  position: absolute;
+  z-index: 3;
+  margin: 0;
+  color: var(--color-accent);
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 0.6rem rgb(var(--color-accent-rgb) / 90%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: basketball-swish 900ms ease-out forwards;
+}
+
+@keyframes basketball-swish {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
+  to { opacity: 0; transform: translate(-50%, -140%) scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .basketball-room-layer__swish {
+    animation: none;
+  }
+}
+
+/*
+ * Full-screen CRT computer. Screen position is a percentage of the cropped
+ * 1151 x 950 monitor artwork (green glass at x 148..1006, y 136..816),
+ * inset slightly so content stays inside the curved glass.
+ */
+.computer-layer {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at center, rgb(5 3 2 / 45%) 0%, rgb(5 3 2 / 80%) 100%);
+  place-items: center;
+  cursor: pointer;
+  animation: arcade-cabinet-fade 220ms ease-out;
+}
+
+.computer-monitor {
+  --crt-green: #7dff9b;
+  --crt-green-dim: rgb(125 255 155 / 65%);
+  position: relative;
+  width: min(100%, calc((100dvh - 1rem) * 1151 / 950), 70rem);
+  aspect-ratio: 1151 / 950;
+  clip-path: inset(0 round 3%);
+  color: var(--crt-green);
+  container-type: inline-size;
+  cursor: default;
+  font-family: "IBM Plex Mono", "Roboto Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  animation: arcade-cabinet-rise 260ms ease-out;
+}
+
+.computer-monitor__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.computer-screen {
+  position: absolute;
+  top: 15.4%;
+  left: 13.8%;
+  display: grid;
+  width: 72.4%;
+  height: 69.4%;
+  overflow: hidden;
+  border-radius: 4cqw / 5cqw;
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 18%) 0, rgb(0 0 0 / 18%) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse at center, rgb(10 70 30 / 55%) 0%, rgb(2 20 8 / 35%) 100%);
+  grid-template-rows: auto minmax(0, 1fr);
+  font-size: 1.5cqw;
+  text-shadow: 0 0 0.4cqw rgb(125 255 155 / 55%);
+}
+
+.computer-screen__bar {
+  display: flex;
+  min-width: 0;
+  padding: 1cqw 2cqw;
+  border-bottom: 0.15cqw solid var(--crt-green-dim);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+  text-transform: uppercase;
+}
+
+.computer-screen__title {
+  margin: 0;
+  font-size: 1.7cqw;
+  letter-spacing: 0.2em;
+}
+
+.computer-screen__title:focus,
+.computer-screen__title:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.computer-screen__hint {
+  color: var(--crt-green-dim);
+  font-size: 1.1cqw;
+  letter-spacing: 0.08em;
+}
+
+.computer-screen__desktop {
+  min-height: 32px;
+  padding: 0.4cqw 1.2cqw;
+  border: 0.15cqw solid var(--crt-green);
+  color: var(--crt-green);
+  background: rgb(0 30 10 / 60%);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.2cqw;
+  text-transform: uppercase;
+  text-shadow: inherit;
+}
+
+.computer-screen__desktop:hover {
+  color: #062a12;
+  background: var(--crt-green);
+  text-shadow: none;
+}
+
+.computer-screen__body {
+  min-height: 0;
+  padding: 2cqw;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--crt-green-dim) transparent;
+}
+
+.computer-desktop {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2cqw;
+}
+
+.computer-icon {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  padding: 1.2cqw 0.5cqw;
+  border: 0.15cqw solid transparent;
+  border-radius: 0.6cqw;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  justify-items: center;
+  gap: 0.8cqw;
+  text-shadow: inherit;
+}
+
+.computer-icon:hover,
+.computer-icon:focus-visible {
+  border-color: var(--crt-green-dim);
+  background: rgb(125 255 155 / 10%);
+}
+
+.computer-icon:focus-visible {
+  outline-offset: 0;
+}
+
+.computer-icon__art {
+  width: 7cqw;
+  height: 7cqw;
+  filter: drop-shadow(0 0 0.5cqw rgb(125 255 155 / 60%));
+}
+
+.computer-icon__fill {
+  fill: rgb(125 255 155 / 18%);
+}
+
+.computer-icon__line {
+  fill: none;
+  stroke: var(--crt-green);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.computer-icon__label {
+  font-size: 1.4cqw;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Reserved space for future apps. */
+.computer-desktop__free-slot {
+  min-height: 12cqw;
+  border: 0.12cqw dashed rgb(125 255 155 / 22%);
+  border-radius: 0.6cqw;
+}
+
+.computer-projects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6cqw;
+}
+
+.computer-card {
+  padding: 1.4cqw;
+  border: 0.15cqw solid var(--crt-green-dim);
+  background: rgb(0 30 10 / 45%);
+}
+
+.computer-card h3,
+.computer-card p,
+.computer-resume h3,
+.computer-resume h4,
+.computer-resume p {
+  margin: 0 0 0.8cqw;
+}
+
+.computer-card h3,
+.computer-resume__name {
+  font-size: 1.8cqw;
+  text-transform: uppercase;
+}
+
+.computer-card__status {
+  width: fit-content;
+  padding: 0.2cqw 0.8cqw;
+  border: 0.12cqw solid var(--crt-green);
+  color: var(--crt-green);
+  font-size: 1.1cqw;
+  text-shadow: none;
+}
+
+.computer-card__tags,
+.computer-card__links {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-wrap: wrap;
+  gap: 0.6cqw;
+}
+
+.computer-card__tags li {
+  padding: 0.2cqw 0.7cqw;
+  border: 0.12cqw solid rgb(125 255 155 / 35%);
+  font-size: 1.15cqw;
+}
+
+.computer-card__links {
+  margin-top: 1cqw;
+}
+
+.computer-card a,
+.computer-resume a {
+  color: var(--crt-green);
+}
+
+.computer-resume__headline {
+  color: var(--crt-green-dim);
+}
+
+.computer-resume section {
+  margin-top: 1.6cqw;
+}
+
+.computer-resume h4 {
+  padding-bottom: 0.4cqw;
+  border-bottom: 0.12cqw solid rgb(125 255 155 / 35%);
+  font-size: 1.4cqw;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.computer-resume ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.computer-resume li + li {
+  margin-top: 0.8cqw;
+}
+
+.computer-resume li p {
+  margin-top: 0.4cqw;
+  color: var(--crt-green-dim);
+}
+
+.computer-resume__download {
+  display: inline-block;
+  margin-top: 2cqw;
+  padding: 0.6cqw 1.6cqw;
+  border: 0.15cqw solid var(--crt-green);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+/* Small screens: larger text, fewer columns. */
+@container (max-width: 40rem) {
+  .computer-screen {
+    font-size: 2.6cqw;
+  }
+
+  .computer-screen__title {
+    font-size: 2.8cqw;
+  }
+
+  .computer-screen__hint {
+    display: none;
+  }
+
+  .computer-screen__desktop,
+  .computer-icon__label,
+  .computer-card__status,
+  .computer-card__tags li {
+    font-size: 2.3cqw;
+  }
+
+  .computer-desktop {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .computer-icon__art {
+    width: 11cqw;
+    height: 11cqw;
+  }
+
+  .computer-projects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .computer-card h3,
+  .computer-resume__name {
+    font-size: 3cqw;
+  }
+
+  .computer-resume h4 {
+    font-size: 2.6cqw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .computer-layer,
+  .computer-monitor {
+    animation: none;
+  }
+}

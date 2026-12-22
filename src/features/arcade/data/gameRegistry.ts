@@ -1,0 +1,135 @@
+import {
+  createHttpsUrl,
+  createIdentifier,
+  err,
+  isRecord,
+  ok,
+  validateContentStatus,
+  validateNonEmptyString,
+  validationIssue,
+  type ContentStatus,
+  type HttpsUrl,
+  type Identifier,
+  type ValidationIssue,
+  type ValidationResult,
+} from '../../shared/model';
+
+export type GameId = Identifier<'Game'>;
+export type GameAuthorship = 'user-created' | 'external';
+
+export type GameDestination = Readonly<{ label: string; href: HttpsUrl }>;
+
+export type GameEntry = Readonly<{
+  id: GameId;
+  status: ContentStatus;
+  authorship: GameAuthorship;
+  title: string;
+  summary: string;
+  destination?: GameDestination;
+}>;
+
+const validateAuthorship = (
+  value: unknown,
+  path: readonly (string | number)[],
+): ValidationResult<GameAuthorship> =>
+  value === 'user-created' || value === 'external'
+    ? ok(value)
+    : err([validationIssue('unsupported-authorship', path, 'Game authorship must be user-created or external.', value)]);
+
+const validateDestination = (
+  value: unknown,
+  path: readonly (string | number)[],
+): ValidationResult<GameDestination | undefined> => {
+  if (value === undefined) return ok(undefined);
+  if (!isRecord(value)) {
+    return err([validationIssue('expected-object', path, 'Game destination must be an object.', value)]);
+  }
+
+  const label = validateNonEmptyString(value.label, [...path, 'label']);
+  const href = createHttpsUrl(value.href, [...path, 'href']);
+  if (!label.ok || !href.ok) {
+    return err([
+      ...(!label.ok ? label.error : []),
+      ...(!href.ok ? href.error : []),
+    ]);
+  }
+
+  return ok(Object.freeze({ label: label.value, href: href.value }));
+};
+
+const validateGameEntry = (
+  value: unknown,
+  path: readonly (string | number)[],
+): ValidationResult<GameEntry> => {
+  if (!isRecord(value)) {
+    return err([validationIssue('expected-object', path, 'Game entry must be an object.', value)]);
+  }
+
+  const id = typeof value.id === 'string'
+    ? createIdentifier(value.id, 'Game', [...path, 'id'])
+    : err([validationIssue('empty-identifier', [...path, 'id'], 'Game identifier must be a nonempty string.', value.id)]);
+  const status = validateContentStatus(value.status, [...path, 'status']);
+  const authorship = validateAuthorship(value.authorship, [...path, 'authorship']);
+  const title = validateNonEmptyString(value.title, [...path, 'title']);
+  const summary = validateNonEmptyString(value.summary, [...path, 'summary']);
+  const destination = validateDestination(value.destination, [...path, 'destination']);
+  const issues: ValidationIssue[] = [];
+
+  for (const result of [id, status, authorship, title, summary, destination]) {
+    if (!result.ok) issues.push(...result.error);
+  }
+
+  if (issues.length > 0 || !id.ok || !status.ok || !authorship.ok || !title.ok || !summary.ok || !destination.ok) return err(issues);
+
+  const base = {
+    id: id.value,
+    status: status.value,
+    authorship: authorship.value,
+    title: title.value,
+    summary: summary.value,
+  };
+
+  return ok(destination.value === undefined
+    ? Object.freeze(base)
+    : Object.freeze({ ...base, destination: destination.value }));
+};
+
+export const validateGameRegistry = (value: unknown): ValidationResult<readonly GameEntry[]> => {
+  if (!Array.isArray(value)) {
+    return err([validationIssue('expected-array', ['games'], 'Game registry must be an array.', value)]);
+  }
+
+  const entries: GameEntry[] = [];
+  const issues: ValidationIssue[] = [];
+  const identifiers = new Set<string>();
+
+  value.forEach((candidate, index) => {
+    const result = validateGameEntry(candidate, ['games', index]);
+    if (!result.ok) {
+      issues.push(...result.error);
+      return;
+    }
+    if (identifiers.has(result.value.id)) {
+      issues.push(validationIssue('duplicate-identifier', ['games', index, 'id'], 'Game identifiers must be unique.', result.value.id));
+      return;
+    }
+    identifiers.add(result.value.id);
+    entries.push(result.value);
+  });
+
+  return issues.length > 0 ? err(issues) : ok(Object.freeze(entries));
+};
+
+export const PLACEHOLDER_GAME_ID = 'game-placeholder' as const;
+
+const validation = validateGameRegistry([{
+  id: PLACEHOLDER_GAME_ID,
+  status: 'placeholder',
+  authorship: 'user-created',
+  title: 'User-created games in preparation',
+  summary: 'Placeholder: game details and playable destinations are being prepared.',
+}]);
+
+if (!validation.ok) throw new Error(`Invalid game registry: ${JSON.stringify(validation.error)}`);
+
+export const gameRegistry: readonly GameEntry[] = validation.value;
