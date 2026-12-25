@@ -20,6 +20,7 @@ export type UnknownRecord = Readonly<{
   label?: unknown;
   links?: unknown;
   messageKey?: unknown;
+  play?: unknown;
   skills?: unknown;
   status?: unknown;
   summary?: unknown;

@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import {
   projectRegistry,
@@ -30,12 +30,7 @@ const validatedProjects = () => {
 
 describe('ProjectsDialog', () => {
   it('renders complete project data and validated HTTPS destinations in a monitor surface', () => {
-    render(
-      <ProjectsDialog
-        projects={validatedProjects()}
-        onRequestClose={vi.fn()}
-      />,
-    );
+    render(<ProjectsDialog projects={validatedProjects()} />);
 
     const surface = screen.getByRole('region', { name: 'Projects' });
     expect(surface).toHaveClass('in-scene-content-surface--monitor');
@@ -49,20 +44,13 @@ describe('ProjectsDialog', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
-  it('clearly labels placeholder project data and routes Back through navigation', () => {
-    const onRequestClose = vi.fn();
-    render(
-      <ProjectsDialog
-        projects={projectRegistry}
-        onRequestClose={onRequestClose}
-      />,
-    );
+  it('clearly labels placeholder project data without a Back button', () => {
+    render(<ProjectsDialog projects={projectRegistry} />);
 
     expect(screen.getByText('Placeholder project')).toBeInTheDocument();
     expect(screen.getByText(/Placeholder: project details/)).toBeInTheDocument();
     expect(screen.getByText(/Placeholder: technology list/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Back to room' }));
-    expect(onRequestClose).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: /back/i })).not.toBeInTheDocument();
   });
 });

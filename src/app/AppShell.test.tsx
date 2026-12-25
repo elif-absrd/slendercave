@@ -88,7 +88,7 @@ describe('AppShell feature error isolation', () => {
     window.history.replaceState({}, '', '/');
   });
 
-  it('keeps room navigation mounted and provides Back when an experience fails', () => {
+  it('keeps room navigation mounted and closes a failed experience on an outside click', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const chess = hotspotRegistry.find((entry) => entry.id === 'chess');
     if (chess === undefined) throw new Error('Expected chess hotspot fixture.');
@@ -100,15 +100,14 @@ describe('AppShell feature error isolation', () => {
     expect(screen.getByText('Unaffected hotspot')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Experience unavailable' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    const back = screen.getByRole('button', { name: 'Back to room' });
-    expect(back).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Back to room' })).not.toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent(
       'The rest of the portfolio is still available.',
     );
 
-    fireEvent.click(back);
+    fireEvent.click(screen.getByTestId('in-scene-backdrop'));
     expect(useSceneStore.getState().experience.active.kind).toBe('none');
-  });
+  }, 15_000);
 
   it.each([
     ['/me', 'About and Skills', { kind: 'room' }],
@@ -128,7 +127,8 @@ describe('AppShell feature error isolation', () => {
       expect(screen.queryByRole('dialog', { name: surfaceName })).not.toBeInTheDocument();
       expect(useSceneStore.getState().scene.view).toEqual(expectedView);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Back to room' }));
+      expect(screen.queryByRole('button', { name: 'Back to room' })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('in-scene-backdrop'));
 
       expect(useSceneStore.getState().route).toBe('/');
       expect(useSceneStore.getState().scene.view).toEqual({ kind: 'room' });
@@ -154,7 +154,14 @@ describe('AppShell feature error isolation', () => {
       app: 'projects',
     });
 
-    fireEvent.click(screen.getByRole('button', { name: '← Desktop' }));
+    // A project opens on its own route; Back steps out to the list, then the desktop.
+    fireEvent.click(screen.getByRole('button', { name: /CloudArmour/ }));
+    expect(window.location.pathname).toBe('/projects/cloudarmour');
+    expect(screen.getByRole('article', { name: 'CloudArmour' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(window.location.pathname).toBe('/projects');
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(window.location.pathname).toBe('/computer');
 
     fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
@@ -168,14 +175,14 @@ describe('AppShell feature error isolation', () => {
     expect(window.location.pathname).toBe('/');
     expect(useSceneStore.getState().experience.active).toEqual({ kind: 'none' });
     expect(useSceneStore.getState().navigation.stack).toHaveLength(0);
-  });
+  }, 15_000);
 
   it('opens direct /resume inside the CRT with Back leading to the desktop', () => {
     window.history.replaceState({}, '', '/resume');
     render(<AppShell />);
 
     expect(screen.getByRole('region', { name: 'Resume' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '← Desktop' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(window.location.pathname).toBe('/computer');
     expect(screen.getByRole('region', { name: 'Computer' })).toBeInTheDocument();
   });
@@ -246,7 +253,7 @@ describe('AppShell feature error isolation', () => {
 
     render(<AppShell />);
 
-    expect(screen.getByText('basement.')).toBeVisible();
+    expect(screen.getByText('slendercave.')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Meet the portfolio owner' })).toHaveTextContent(
       'About',
     );

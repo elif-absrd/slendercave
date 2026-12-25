@@ -1,3 +1,4 @@
+import { projectRouteFor, projectSlugForPath } from '../../computer/data/computerProjects';
 import { create } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { StateCreator } from 'zustand/vanilla';
@@ -23,6 +24,7 @@ import type {
   ActivationError,
   ActivationSuccess,
   ActiveExperience,
+  ArcadeGameId,
   BasketballSession,
   BasketballSessionSlice,
   ComputerApp,
@@ -48,6 +50,10 @@ export type SceneStoreActions = Readonly<{
   closeActiveExperience: () => void;
   /** Opens an app from the CRT desktop; Back returns to the desktop. */
   openComputerApp: (app: Exclude<ComputerApp, 'desktop'>) => void;
+  /** Opens a project from the CRT Projects list; Back returns to the list. */
+  openComputerProject: (slug: string) => void;
+  /** Starts a game from the arcade list; Back returns to the list. */
+  openArcadeGame: (game: ArcadeGameId) => void;
   /** Leaves every open layer and returns to the room in one step. */
   exitToRoom: () => void;
   beginRequiredResourceLoad: (total?: number) => number;
@@ -139,6 +145,20 @@ const computerAppForRoute = (route: CanonicalRoute): ComputerApp =>
     : route === CANONICAL_ROUTES.resume
       ? 'resume'
       : 'desktop';
+
+const projectSlugForRoute = (route: CanonicalRoute): string | undefined =>
+  projectSlugForPath(route);
+
+const ARCADE_GAME_ROUTES: Readonly<Record<ArcadeGameId, CanonicalRoute>> = Object.freeze({
+  snake: CANONICAL_ROUTES.snake,
+  breakout: CANONICAL_ROUTES.breakout,
+  bat: CANONICAL_ROUTES.bat,
+});
+
+const arcadeGameForRoute = (route: CanonicalRoute): ArcadeGameId | undefined =>
+  (Object.keys(ARCADE_GAME_ROUTES) as ArcadeGameId[]).find(
+    (game) => ARCADE_GAME_ROUTES[game] === route,
+  );
 
 const activeExperienceError = (id: HotspotId): ActivationError => ({
   code: 'experience-active',
@@ -348,25 +368,29 @@ const createSceneState = (
         return;
       }
 
+      const projectSlug = projectSlugForRoute(route);
       if (
         route === CANONICAL_ROUTES.computer ||
         route === CANONICAL_ROUTES.project ||
-        route === CANONICAL_ROUTES.resume
+        route === CANONICAL_ROUTES.resume ||
+        projectSlug !== undefined
       ) {
-        const app = computerAppForRoute(route);
+        const app = projectSlug === undefined ? computerAppForRoute(route) : 'projects';
         const monitorView = { kind: 'focused' as const, viewId: 'monitor' as const };
-        // Apps sit on top of the desktop so Back returns to it.
+        const frame = (experience: ActiveExperience, frameRoute: CanonicalRoute): NavigationFrame => ({
+          view: monitorView,
+          experience,
+          route: frameRoute,
+          invokerHotspotId: null,
+        });
+        // Apps sit on top of the desktop, and a project on top of the
+        // Projects list, so Back steps out one level at a time.
         const stack: NavigationFrame[] = app === 'desktop'
           ? [baseFrame]
-          : [
-              baseFrame,
-              {
-                view: monitorView,
-                experience: { kind: 'computer', app: 'desktop' },
-                route: CANONICAL_ROUTES.computer,
-                invokerHotspotId: null,
-              },
-            ];
+          : [baseFrame, frame({ kind: 'computer', app: 'desktop' }, CANONICAL_ROUTES.computer)];
+        if (projectSlug !== undefined) {
+          stack.push(frame({ kind: 'computer', app: 'projects' }, CANONICAL_ROUTES.project));
+        }
         set({
           route,
           scene: {
@@ -374,23 +398,41 @@ const createSceneState = (
             transition: IDLE_TRANSITION,
             transitionToken,
           },
-          experience: { active: { kind: 'computer', app } },
+          experience: {
+            active: projectSlug === undefined
+              ? { kind: 'computer', app }
+              : { kind: 'computer', app: 'projects', project: projectSlug },
+          },
           navigation: { stack, focusRestoreHotspotId: null },
           basketball: { session: IDLE_BASKETBALL_SESSION },
         });
         return;
       }
 
-      if (route === CANONICAL_ROUTES.games) {
+      const game = arcadeGameForRoute(route);
+      if (route === CANONICAL_ROUTES.games || game !== undefined) {
+        const arcadeView = { kind: 'focused' as const, viewId: 'arcade-screen' as const };
+        // A game sits on top of the game list so Back returns to the list.
+        const stack: NavigationFrame[] = game === undefined
+          ? [baseFrame]
+          : [
+              baseFrame,
+              {
+                view: arcadeView,
+                experience: { kind: 'arcade' },
+                route: CANONICAL_ROUTES.games,
+                invokerHotspotId: null,
+              },
+            ];
         set({
           route,
           scene: {
-            view: { kind: 'focused', viewId: 'arcade-screen' },
+            view: arcadeView,
             transition: IDLE_TRANSITION,
             transitionToken,
           },
-          experience: { active: { kind: 'arcade' } },
-          navigation: { stack: [baseFrame], focusRestoreHotspotId: null },
+          experience: { active: game === undefined ? { kind: 'arcade' } : { kind: 'arcade', game } },
+          navigation: { stack, focusRestoreHotspotId: null },
           basketball: { session: IDLE_BASKETBALL_SESSION },
         });
         return;
@@ -477,6 +519,61 @@ const createSceneState = (
       set({
         route: routeForComputerApp(app),
         experience: { active: { kind: 'computer', app } },
+        navigation: {
+          stack: [
+            ...state.navigation.stack,
+            {
+              view: state.scene.view,
+              experience: active,
+              route: state.route,
+              invokerHotspotId: null,
+            },
+          ],
+          focusRestoreHotspotId: null,
+        },
+      });
+    },
+
+    openComputerProject: (slug) => {
+      const state = get();
+      const active = state.experience.active;
+      if (
+        active.kind !== 'computer' ||
+        active.app !== 'projects' ||
+        active.project !== undefined ||
+        projectSlugForPath(projectRouteFor(slug)) === undefined
+      ) {
+        return;
+      }
+
+      set({
+        route: projectRouteFor(slug),
+        experience: { active: { kind: 'computer', app: 'projects', project: slug } },
+        navigation: {
+          stack: [
+            ...state.navigation.stack,
+            {
+              view: state.scene.view,
+              experience: active,
+              route: state.route,
+              invokerHotspotId: null,
+            },
+          ],
+          focusRestoreHotspotId: null,
+        },
+      });
+    },
+
+    openArcadeGame: (game) => {
+      const state = get();
+      const active = state.experience.active;
+      if (active.kind !== 'arcade' || active.game !== undefined) {
+        return;
+      }
+
+      set({
+        route: ARCADE_GAME_ROUTES[game],
+        experience: { active: { kind: 'arcade', game } },
         navigation: {
           stack: [
             ...state.navigation.stack,

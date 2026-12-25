@@ -8,7 +8,10 @@ const EXPECTED_HEIGHT = 941;
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
 export const defaultSourcePath = fileURLToPath(
-  new URL('../assests/slender_cave.png', import.meta.url),
+  // Room artwork with the pillar beside the bean bag removed, the right wall
+  // repainted and brick around the landing door. The original slender_cave.png
+  // is kept; regenerate this file with `python scripts/edit-room-walls.py`.
+  new URL('../assests/slender_cave-edited.png', import.meta.url),
 );
 export const defaultDestinationPath = fileURLToPath(
   new URL('../src/assets/scene/basement-room.png', import.meta.url),

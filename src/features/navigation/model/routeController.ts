@@ -1,5 +1,6 @@
 import type { StoreApi } from 'zustand/vanilla';
 
+import { projectSlugForPath } from '../../computer/data/computerProjects';
 import type { SceneStore } from '../../scene/model/sceneStore';
 
 export const CANONICAL_ROUTES = Object.freeze({
@@ -9,19 +10,29 @@ export const CANONICAL_ROUTES = Object.freeze({
   project: '/projects',
   resume: '/resume',
   games: '/games',
+  snake: '/games/snake',
+  breakout: '/games/breakout',
+  bat: '/games/basement-bat',
   basketball: '/basketball',
 } as const);
 
+/** One project in the CRT Projects app, such as /projects/mock-project. */
+export type ProjectDetailRoute = `/projects/${string}`;
+
 export type CanonicalRoute =
-  (typeof CANONICAL_ROUTES)[keyof typeof CANONICAL_ROUTES];
+  | (typeof CANONICAL_ROUTES)[keyof typeof CANONICAL_ROUTES]
+  | ProjectDetailRoute;
 
 export type RouteApplicationSource = 'load' | 'popstate';
 
 const canonicalRouteValues = new Set<string>(Object.values(CANONICAL_ROUTES));
 
 /** Parses exact application paths. Query strings and hashes are supplied separately by Location. */
-export const parseCanonicalRoute = (pathname: string): CanonicalRoute | null =>
-  canonicalRouteValues.has(pathname) ? (pathname as CanonicalRoute) : null;
+export const parseCanonicalRoute = (pathname: string): CanonicalRoute | null => {
+  if (canonicalRouteValues.has(pathname)) return pathname as CanonicalRoute;
+  // Project pages exist only for projects in the registry; others go home.
+  return projectSlugForPath(pathname) === undefined ? null : (pathname as ProjectDetailRoute);
+};
 
 type RouteStore = Pick<StoreApi<SceneStore>, 'getState' | 'subscribe'>;
 

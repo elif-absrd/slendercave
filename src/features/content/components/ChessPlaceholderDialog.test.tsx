@@ -1,26 +1,21 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { PLACEHOLDER_MESSAGE_KEYS } from '../data/placeholderContentRegistry';
 import { ChessPlaceholderDialog } from './ChessPlaceholderDialog';
 
-function ChessPlaceholderHarness({
-  onRequestClose,
-}: Readonly<{ onRequestClose: () => void }>) {
+function ChessPlaceholderHarness() {
   return (
     <>
       <main>Basement scene</main>
-      <ChessPlaceholderDialog
-        messageKey={PLACEHOLDER_MESSAGE_KEYS.chessPlanned}
-        onRequestClose={onRequestClose}
-      />
+      <ChessPlaceholderDialog messageKey={PLACEHOLDER_MESSAGE_KEYS.chessPlanned} />
     </>
   );
 }
 
 describe('ChessPlaceholderDialog', () => {
   it('opens a labelled planned-interaction surface from configured content', () => {
-    render(<ChessPlaceholderHarness onRequestClose={vi.fn()} />);
+    render(<ChessPlaceholderHarness />);
 
     expect(
       screen.getByRole('region', { name: 'Chess interaction planned' }),
@@ -34,12 +29,9 @@ describe('ChessPlaceholderDialog', () => {
     expect(screen.getByRole('main')).not.toHaveAttribute('inert');
   });
 
-  it('routes the visible Back control through the close request', () => {
-    const onRequestClose = vi.fn();
-    render(<ChessPlaceholderHarness onRequestClose={onRequestClose} />);
+  it('has no Back button', () => {
+    render(<ChessPlaceholderHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Back to room' }));
-
-    expect(onRequestClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: /back/i })).not.toBeInTheDocument();
   });
 });

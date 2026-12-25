@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
-import { InSceneContentSurface } from './InSceneContentSurface';
+import { IN_SCENE_CLOSE_HINT, InSceneContentSurface } from './InSceneContentSurface';
 
 describe('InSceneContentSurface', () => {
   it('renders a named non-modal region and moves focus to its heading', () => {
@@ -11,7 +11,6 @@ describe('InSceneContentSurface', () => {
         <InSceneContentSurface
           title="Surface title"
           titleId="surface-title"
-          onRequestClose={vi.fn()}
         >
           <a href="https://example.com">Surface destination</a>
         </InSceneContentSurface>
@@ -28,14 +27,9 @@ describe('InSceneContentSurface', () => {
     expect(screen.getByRole('main')).not.toHaveAttribute('aria-hidden');
   });
 
-  it('provides a visible Back path without trapping Tab', () => {
-    const onRequestClose = vi.fn();
+  it('has no Back button, explains how to close and does not trap Tab', () => {
     render(
-      <InSceneContentSurface
-        title="Surface title"
-        titleId="surface-title"
-        onRequestClose={onRequestClose}
-      >
+      <InSceneContentSurface title="Surface title" titleId="surface-title">
         <button type="button">Content action</button>
       </InSceneContentSurface>,
     );
@@ -48,8 +42,7 @@ describe('InSceneContentSurface', () => {
     screen.getByRole('button', { name: 'Content action' }).dispatchEvent(tabEvent);
     expect(tabEvent.defaultPrevented).toBe(false);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Back to room' }));
-
-    expect(onRequestClose).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: /back/i })).not.toBeInTheDocument();
+    expect(screen.getByText(IN_SCENE_CLOSE_HINT)).toBeVisible();
   });
 });

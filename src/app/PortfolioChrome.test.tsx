@@ -23,7 +23,7 @@ describe('PortfolioChrome', () => {
       />,
     );
 
-    expect(screen.getByText('basement.')).toBeVisible();
+    expect(screen.getByText('slendercave.')).toBeVisible();
     expect(screen.getByRole('navigation', { name: 'Portfolio experiences' })).toBeVisible();
     expect(screen.getAllByRole('button')).toHaveLength(4);
     expect(screen.getByRole('button', { name: 'Meet the portfolio owner' })).toBeVisible();

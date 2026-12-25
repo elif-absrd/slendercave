@@ -13,6 +13,7 @@ import {
   type ValidationIssue,
   type ValidationResult,
 } from '../../shared/model';
+import type { ArcadeGameId } from '../../scene/model/sceneTypes';
 
 export type GameId = Identifier<'Game'>;
 export type GameAuthorship = 'user-created' | 'external';
@@ -25,8 +26,22 @@ export type GameEntry = Readonly<{
   authorship: GameAuthorship;
   title: string;
   summary: string;
+  /** Plays inside the cabinet screen. Entries without it are listed only. */
+  play?: ArcadeGameId;
   destination?: GameDestination;
 }>;
+
+const ARCADE_GAME_IDS: readonly ArcadeGameId[] = ['snake', 'breakout', 'bat'];
+
+const validatePlay = (
+  value: unknown,
+  path: readonly (string | number)[],
+): ValidationResult<ArcadeGameId | undefined> =>
+  value === undefined
+    ? ok(undefined)
+    : ARCADE_GAME_IDS.includes(value as ArcadeGameId)
+      ? ok(value as ArcadeGameId)
+      : err([validationIssue('unsupported-game', path, 'Game must be one of the built-in arcade games.', value)]);
 
 const validateAuthorship = (
   value: unknown,
@@ -73,13 +88,14 @@ const validateGameEntry = (
   const title = validateNonEmptyString(value.title, [...path, 'title']);
   const summary = validateNonEmptyString(value.summary, [...path, 'summary']);
   const destination = validateDestination(value.destination, [...path, 'destination']);
+  const play = validatePlay(value.play, [...path, 'play']);
   const issues: ValidationIssue[] = [];
 
-  for (const result of [id, status, authorship, title, summary, destination]) {
+  for (const result of [id, status, authorship, title, summary, destination, play]) {
     if (!result.ok) issues.push(...result.error);
   }
 
-  if (issues.length > 0 || !id.ok || !status.ok || !authorship.ok || !title.ok || !summary.ok || !destination.ok) return err(issues);
+  if (issues.length > 0 || !id.ok || !status.ok || !authorship.ok || !title.ok || !summary.ok || !destination.ok || !play.ok) return err(issues);
 
   const base = {
     id: id.value,
@@ -87,6 +103,7 @@ const validateGameEntry = (
     authorship: authorship.value,
     title: title.value,
     summary: summary.value,
+    ...(play.value === undefined ? {} : { play: play.value }),
   };
 
   return ok(destination.value === undefined
@@ -120,15 +137,32 @@ export const validateGameRegistry = (value: unknown): ValidationResult<readonly 
   return issues.length > 0 ? err(issues) : ok(Object.freeze(entries));
 };
 
-export const PLACEHOLDER_GAME_ID = 'game-placeholder' as const;
-
-const validation = validateGameRegistry([{
-  id: PLACEHOLDER_GAME_ID,
-  status: 'placeholder',
-  authorship: 'user-created',
-  title: 'User-created games in preparation',
-  summary: 'Placeholder: game details and playable destinations are being prepared.',
-}]);
+const validation = validateGameRegistry([
+  {
+    id: 'snake',
+    status: 'final',
+    authorship: 'user-created',
+    title: 'Snake',
+    summary: 'Eat the food to grow longer. Avoid the walls and your own tail. The snake speeds up as it grows.',
+    play: 'snake',
+  },
+  {
+    id: 'breakout',
+    status: 'final',
+    authorship: 'user-created',
+    title: 'Breakout',
+    summary: 'Bounce the ball off your paddle to break every brick. You have three lives, and each new wall is faster.',
+    play: 'breakout',
+  },
+  {
+    id: 'basement-bat',
+    status: 'final',
+    authorship: 'user-created',
+    title: 'Basement Bat',
+    summary: 'Flap to keep the bat in the air and fly it through the gaps between the pipes.',
+    play: 'bat',
+  },
+]);
 
 if (!validation.ok) throw new Error(`Invalid game registry: ${JSON.stringify(validation.error)}`);
 

@@ -11,11 +11,16 @@ export type SceneView =
 /** Screens shown inside the desk CRT. 'desktop' is the icon launcher. */
 export type ComputerApp = 'desktop' | 'projects' | 'resume';
 
+/** Games that play inside the arcade cabinet screen. */
+export type ArcadeGameId = 'snake' | 'breakout' | 'bat';
+
 export type ActiveExperience =
   | Readonly<{ kind: 'none' }>
   | Readonly<{ kind: 'character' }>
-  | Readonly<{ kind: 'computer'; app: ComputerApp }>
-  | Readonly<{ kind: 'arcade' }>
+  /** `project` is the open project's slug inside the Projects app. */
+  | Readonly<{ kind: 'computer'; app: ComputerApp; project?: string }>
+  /** Without `game`, the cabinet shows the game list. */
+  | Readonly<{ kind: 'arcade'; game?: ArcadeGameId }>
   | Readonly<{ kind: 'chess-placeholder'; messageKey: string }>
   | Readonly<{ kind: 'basketball'; sessionId: SessionId }>;
 

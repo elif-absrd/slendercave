@@ -268,4 +268,16 @@ describe('BasketballRoomLayer', () => {
       expect(screen.getByRole('status')).toHaveTextContent('Score: 1');
     }, 20_000);
   });
+
+  it('shows [Back to Home] over the room around the ball', () => {
+    renderBall();
+    const hint = screen.getByTestId('back-to-home-hint');
+
+    fireEvent.pointerMove(screen.getByTestId('basketball-backdrop'), { pointerType: 'mouse', clientX: 30, clientY: 30 });
+    expect(hint).toHaveAttribute('data-visible', 'true');
+    expect(hint).toHaveTextContent('[Back to Home]');
+
+    fireEvent.pointerLeave(screen.getByTestId('basketball-backdrop'));
+    expect(hint).toHaveAttribute('data-visible', 'false');
+  });
 });

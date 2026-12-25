@@ -5,12 +5,10 @@ import {
 import { InSceneContentSurface } from './InSceneContentSurface';
 
 export type ProjectsDialogProps = Readonly<{
-  onRequestClose: () => void;
   projects?: readonly ProjectEntry[];
 }>;
 
 export function ProjectsDialog({
-  onRequestClose,
   projects = projectRegistry,
 }: ProjectsDialogProps) {
   return (
@@ -18,7 +16,6 @@ export function ProjectsDialog({
       title="Projects"
       titleId="projects-content-title"
       context="monitor"
-      onRequestClose={onRequestClose}
     >
       <div className="projects-list">
         {projects.map((project) => (

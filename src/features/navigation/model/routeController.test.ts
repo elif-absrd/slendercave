@@ -190,4 +190,33 @@ describe('routeController', () => {
     expect(history.pushState).toHaveBeenCalledOnce();
     controller.destroy();
   });
+
+  it('accepts /projects/<slug> only for projects that exist', () => {
+    expect(parseCanonicalRoute('/projects/cloudarmour')).toBe('/projects/cloudarmour');
+    expect(parseCanonicalRoute('/projects/not-a-project')).toBeNull();
+    expect(parseCanonicalRoute('/projects/')).toBeNull();
+    expect(parseCanonicalRoute('/projects/CloudArmour')).toBeNull();
+  });
+
+  it('opens a project page directly with the list and desktop underneath it', () => {
+    const store = createSceneStore();
+    const { browser } = createBrowser('/projects/cloudarmour');
+    const controller = createRouteController({ store, browser });
+
+    expect(store.getState().experience.active).toEqual({
+      kind: 'computer',
+      app: 'projects',
+      project: 'cloudarmour',
+    });
+    expect(store.getState().navigation.stack.map(({ route }) => route)).toEqual([
+      '/',
+      '/computer',
+      '/projects',
+    ]);
+
+    store.getState().closeActiveExperience();
+    expect(browser.location.pathname).toBe('/projects');
+    expect(store.getState().experience.active).toEqual({ kind: 'computer', app: 'projects' });
+    controller.destroy();
+  });
 });

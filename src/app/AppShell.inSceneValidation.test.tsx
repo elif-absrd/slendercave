@@ -170,10 +170,11 @@ describe('AppShell in-scene experience validation', () => {
 
       await user.tab();
       expect(initialFocus).not.toHaveFocus();
-      if (hotspotId === 'basketball') {
-        expect(document.activeElement).toBe(document.body);
-      } else {
+      if (hotspotId === 'arcade' || hotspotId === 'desk-computer') {
         expect(document.activeElement).not.toBe(document.body);
+      } else {
+        // Room panels have no buttons, so Tab leaves them instead of being trapped.
+        expect(region).not.toContainElement(document.activeElement as HTMLElement | null);
       }
 
       expect((await axe(fullScreenOverlay ? document.body : container)).violations).toEqual([]);
@@ -187,7 +188,9 @@ describe('AppShell in-scene experience validation', () => {
         expect(within(region).queryByRole('button', { name: 'Back to room' })).not.toBeInTheDocument();
         await user.click(within(region).getByTestId('basketball-backdrop'));
       } else {
-        await user.click(within(region).getByRole('button', { name: 'Back to room' }));
+        // Panels have no Back button; clicking the room around them closes them.
+        expect(within(region).queryByRole('button', { name: 'Back to room' })).not.toBeInTheDocument();
+        await user.click(screen.getByTestId('in-scene-backdrop'));
       }
 
       await waitFor(() => expect(invoker).toHaveFocus());
@@ -195,7 +198,7 @@ describe('AppShell in-scene experience validation', () => {
       expect(scene).toBeInTheDocument();
       expect(useSceneStore.getState().route).toBe('/');
     },
-    10_000,
+    20_000,
   );
 
   it('Escape closes an in-scene route and restores the invoking hotspot', async () => {

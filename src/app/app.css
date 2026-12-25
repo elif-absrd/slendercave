@@ -9,6 +9,20 @@
   --color-text-muted: #ddd5c8;
   --color-focus: #ffffff;
   --color-focus-guard: #12100c;
+  /* Arcade game boards (drawn on canvas, read by the games at runtime). */
+  --arcade-game-background: #0b0908;
+  --arcade-game-grid: rgb(217 211 199 / 10%);
+  --arcade-game-snake: #d9d3c7;
+  --arcade-game-snake-head: #ffffff;
+  --arcade-game-food: #5b8def;
+  --arcade-game-text: #ddd5c8;
+  --arcade-game-paddle: #d9d3c7;
+  --arcade-game-ball: #ffffff;
+  --arcade-game-brick-a: #5b8def;
+  --arcade-game-brick-b: #d9d3c7;
+  --arcade-game-bat: #d9d3c7;
+  --arcade-game-pipe: #6f6a62;
+  --arcade-game-pipe-cap: #a29c91;
   color: var(--color-text);
   background: var(--color-canvas);
   font-family:
@@ -413,21 +427,6 @@ a {
   border: 0;
 }
 
-.scene-transition-back {
-  position: absolute;
-  top: max(0.75rem, env(safe-area-inset-top));
-  left: max(0.75rem, env(safe-area-inset-left));
-  z-index: 4;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-accent);
-  border-radius: 0.3rem;
-  color: var(--color-text);
-  background: var(--color-surface);
-  cursor: pointer;
-}
-
 .in-scene-content-layer {
   position: absolute;
   inset: 0;
@@ -438,7 +437,9 @@ a {
   padding: clamp(0.5rem, 2.5vw, 2rem);
   overflow: hidden;
   place-items: center;
-  pointer-events: none;
+  /* The layer is the outside-click area that closes the panel. */
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 .in-scene-content-layer--monitor {
@@ -460,6 +461,7 @@ a {
     0 1rem 3rem rgb(0 0 0 / 58%),
     inset 0 0 1.5rem rgb(var(--color-accent-rgb) / 7%);
   grid-template-rows: auto minmax(0, 1fr);
+  cursor: default;
   pointer-events: auto;
 }
 
@@ -503,20 +505,12 @@ a {
   color: var(--color-accent);
 }
 
-.in-scene-content-surface__back {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-focus);
-  border-radius: 0.3rem;
-  color: var(--color-text);
-  background: var(--color-surface);
-  cursor: pointer;
+.in-scene-content-surface__close-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  text-align: end;
   flex: none;
-}
-
-.in-scene-content-surface--monitor .in-scene-content-surface__back {
-  border-color: var(--color-accent);
 }
 
 .in-scene-content-surface__scroll-region {
@@ -534,7 +528,7 @@ a {
 
 @media (max-width: 40rem), (max-height: 32rem) {
   .in-scene-content-layer {
-    padding: 0.5rem;
+    padding: 1.75rem 0.75rem;
     place-items: stretch;
   }
 
@@ -713,6 +707,93 @@ a {
   pointer-events: none;
 }
 
+/*
+ * Left joystick, cut out of the cabinet art by scripts/cut-arcade-joysticks.py
+ * as two pieces: the knob, and the thin shaft below it.
+ * - Left and Right lean the whole stick from the bottom of its shaft.
+ * - Up and Down slide the knob a few pixels without changing its shape (a
+ *   pushed stick, seen from slightly above). Only the shaft stretches or
+ *   shortens to stay joined to the socket.
+ * Box: 90x156 px at x 262, y 672 of the 1672x941 cabinet; pivot at 309, 826.
+ */
+.arcade-terminal-surface__joystick {
+  --joystick-lean: 0deg;
+  --joystick-knob-shift: 0%;
+  --joystick-shaft-reach: 1;
+  --joystick-ease: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --joystick-duration: 240ms;
+  position: absolute;
+  top: 71.413%;
+  left: 15.67%;
+  width: 5.383%;
+  aspect-ratio: 90 / 156;
+  pointer-events: none;
+  transform: rotate(var(--joystick-lean));
+  transform-origin: 52.22% 98.72%;
+  transition: transform var(--joystick-duration) var(--joystick-ease);
+}
+
+.arcade-terminal-surface__joystick-knob,
+.arcade-terminal-surface__joystick-shaft {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  /* Both pieces share the timing so the knob and shaft stay joined. */
+  transition: transform var(--joystick-duration) var(--joystick-ease);
+  will-change: transform;
+}
+
+/* Rows 0..131 of the 156-row stick. */
+.arcade-terminal-surface__joystick-knob {
+  top: 0;
+  height: 83.974%;
+  transform: translateY(var(--joystick-knob-shift));
+}
+
+/* Rows 120..156, tucked under the knob; it scales from the pivot at row 154. */
+.arcade-terminal-surface__joystick-shaft {
+  top: 76.923%;
+  height: 23.077%;
+  transform: scaleY(var(--joystick-shaft-reach));
+  transform-origin: 50% 94.44%;
+}
+
+/* Pushing goes out quickly; the spring back settles with a small overshoot. */
+.arcade-terminal-surface__joystick:not([data-tilt="center"]) {
+  --joystick-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --joystick-duration: 120ms;
+}
+
+.arcade-terminal-surface__joystick[data-tilt="left"] {
+  --joystick-lean: -9deg;
+}
+
+.arcade-terminal-surface__joystick[data-tilt="right"] {
+  --joystick-lean: 9deg;
+}
+
+/* Knob up 6.5 of 131 rows; the shaft reaches 34 + 6.5 rows above the pivot. */
+.arcade-terminal-surface__joystick[data-tilt="up"] {
+  --joystick-knob-shift: -5%;
+  --joystick-shaft-reach: 1.19;
+}
+
+/* Knob down 5 of 131 rows; the shaft shortens to 29 of 34 rows. */
+.arcade-terminal-surface__joystick[data-tilt="down"] {
+  --joystick-knob-shift: 3.8%;
+  --joystick-shaft-reach: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-terminal-surface__joystick,
+  .arcade-terminal-surface__joystick[data-tilt],
+  .arcade-terminal-surface__joystick-knob,
+  .arcade-terminal-surface__joystick-shaft {
+    transform: none;
+    transition: none;
+  }
+}
+
 .arcade-terminal-surface__title {
   position: absolute;
   top: 12.75%;
@@ -786,7 +867,7 @@ a {
   background: rgb(var(--color-accent-rgb) / 12%);
 }
 
-.arcade-content__game button[aria-pressed="true"] {
+.arcade-content__game button[aria-current="true"] {
   color: #fff3e6;
   background: linear-gradient(90deg, rgb(var(--color-accent-rgb) / 38%), rgb(var(--color-accent-rgb) / 8%));
   text-shadow: 0 0 0.5cqw rgb(var(--color-accent-rgb) / 90%);
@@ -940,6 +1021,144 @@ a {
 
 .arcade-terminal-surface__action a:hover {
   background: rgb(var(--color-accent-rgb) / 40%);
+}
+
+.arcade-terminal-surface__best {
+  margin-top: 1cqw;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/*
+ * Game screen: covers the slanted screen area inside the neon frame, so the
+ * list artwork is hidden while a game plays. Box: x 255..1415, y 128..662 of
+ * the 1672x941 cabinet; the top edge runs from x 345 to x 1328.
+ */
+.arcade-terminal-surface__game-screen {
+  position: absolute;
+  top: 13.6%;
+  left: 15.25%;
+  width: 69.38%;
+  height: 56.75%;
+  overflow: hidden;
+  background: #070505;
+  clip-path: polygon(7.76% 0, 92.5% 0, 100% 100%, 0 100%);
+}
+
+.arcade-game {
+  display: grid;
+  height: 100%;
+  /* Inset by the slant so the game stays inside the screen edges. */
+  padding: 0.8cqw 8.5% 0.6cqw;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.6cqw;
+}
+
+.arcade-game__hud {
+  display: flex;
+  align-items: baseline;
+  gap: 2.4cqw;
+}
+
+.arcade-game__title {
+  margin: 0 auto 0 0;
+  color: var(--color-accent);
+  font-size: 1.6cqw;
+  letter-spacing: 0.2em;
+}
+
+.arcade-game__score,
+.arcade-game__best {
+  margin: 0;
+  font-size: 1.3cqw;
+  font-variant-numeric: tabular-nums;
+}
+
+.arcade-game__best {
+  color: var(--color-text-muted);
+}
+
+.arcade-game__stage {
+  position: relative;
+  min-height: 0;
+}
+
+.arcade-game__surface {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.arcade-game__surface:focus-visible {
+  outline-offset: -0.3cqw;
+}
+
+.arcade-game__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.arcade-game__overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.8cqw;
+  text-align: center;
+  pointer-events: none;
+}
+
+.arcade-game__stage[data-phase="playing"] .arcade-game__overlay {
+  display: none;
+}
+
+.arcade-game__overlay > p {
+  margin: 0;
+  padding: 0.3cqw 1cqw;
+  background: rgb(7 5 5 / 78%);
+}
+
+.arcade-game__message {
+  font-size: 2cqw;
+  font-weight: 800;
+}
+
+.arcade-game__new-best {
+  color: var(--color-accent);
+  font-size: 1.6cqw;
+  font-weight: 800;
+}
+
+.arcade-game__detail,
+.arcade-game__hint,
+.arcade-game__loading {
+  color: var(--color-text-muted);
+  font-size: 1.1cqw;
+}
+
+.arcade-game__hint {
+  margin: 0;
+  text-align: center;
+}
+
+.arcade-game__loading {
+  margin: 0;
+  padding: 2cqw;
+}
+
+/* Phones: the cabinet is small, so the game text grows relative to it. */
+@container (max-width: 45rem) {
+  .arcade-game__title { font-size: 2.6cqw; }
+  .arcade-game__score,
+  .arcade-game__best { font-size: 2.4cqw; }
+  .arcade-game__message { font-size: 3.2cqw; }
+  .arcade-game__new-best { font-size: 2.8cqw; }
+  .arcade-game__detail,
+  .arcade-game__loading { font-size: 2.2cqw; }
+  .arcade-game__hint { display: none; }
 }
 
 @keyframes arcade-cabinet-fade {
@@ -1425,7 +1644,7 @@ a {
   background:
     repeating-linear-gradient(0deg, rgb(0 0 0 / 18%) 0, rgb(0 0 0 / 18%) 1px, transparent 1px, transparent 3px),
     radial-gradient(ellipse at center, rgb(10 70 30 / 55%) 0%, rgb(2 20 8 / 35%) 100%);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   font-size: 1.5cqw;
   text-shadow: 0 0 0.4cqw rgb(125 255 155 / 55%);
 }
@@ -1480,7 +1699,7 @@ a {
 
 .computer-screen__body {
   min-height: 0;
-  padding: 2cqw;
+  padding: 3cqw 3cqw 4cqw;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-color: var(--crt-green-dim) transparent;
@@ -1551,6 +1770,675 @@ a {
   border-radius: 0.6cqw;
 }
 
+/* Projects app: list of projects (need/5.png) and one project (need/6.png). */
+.computer-screen__footer {
+  padding: 0.8cqw 2cqw 1.4cqw;
+}
+
+.computer-screen__back {
+  display: inline-flex;
+  min-height: 32px;
+  padding: 0.5cqw 1.6cqw;
+  border: 0.15cqw solid var(--crt-green);
+  border-radius: 0.5cqw;
+  color: var(--crt-green);
+  background: rgb(0 30 10 / 60%);
+  align-items: center;
+  gap: 0.8cqw;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.3cqw;
+  font-weight: 700;
+  text-shadow: inherit;
+}
+
+.computer-screen__back:hover {
+  background: rgb(125 255 155 / 16%);
+}
+
+.computer-screen__back-icon {
+  width: 1.5cqw;
+  height: 1.5cqw;
+  transform: scaleX(-1);
+}
+
+.computer-project-row__icon,
+.computer-project-row__arrow,
+.computer-screen__back-icon,
+.computer-project__icon,
+.computer-project__chip-icon,
+.computer-project__check {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 0.3cqw rgb(125 255 155 / 55%));
+}
+
+.computer-project-list {
+  display: grid;
+  max-width: 62cqw;
+  margin: 0 auto;
+  padding: 0.6cqw;
+  list-style: none;
+  border: 0.15cqw solid var(--crt-green-dim);
+  border-radius: 0.6cqw;
+  background: rgb(0 30 10 / 35%);
+}
+
+.computer-project-list li + li {
+  border-top: 0.12cqw solid rgb(125 255 155 / 25%);
+}
+
+.computer-project-list__empty {
+  margin: 0;
+  color: var(--crt-green-dim);
+}
+
+.computer-project-row {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  padding: 1.9cqw 2.2cqw;
+  border: 0.15cqw solid transparent;
+  border-radius: 0.5cqw;
+  color: inherit;
+  background: transparent;
+  align-items: center;
+  gap: 2.6cqw;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  text-shadow: inherit;
+}
+
+/* Hovered or focused row: the bright framed row from the reference. */
+.computer-project-row:hover,
+.computer-project-row:focus-visible {
+  border-color: var(--crt-green);
+  background: rgb(125 255 155 / 14%);
+  box-shadow: 0 0 0.8cqw rgb(125 255 155 / 35%) inset;
+}
+
+.computer-project-row:focus-visible {
+  outline: none;
+}
+
+.computer-project-row__icon {
+  width: 3.4cqw;
+  height: 3.4cqw;
+}
+
+.computer-project-row__text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 0.6cqw;
+}
+
+.computer-project-row__title {
+  font-size: 1.6cqw;
+  font-weight: 700;
+}
+
+.computer-project-row__tagline {
+  color: var(--crt-green-dim);
+  font-size: 1.2cqw;
+  line-height: 1.5;
+}
+
+.computer-project-row__arrow {
+  width: 2cqw;
+  height: 2cqw;
+}
+
+/* One project: an editorial case study on the CRT, no boxes around sections. */
+.computer-project {
+  display: grid;
+  max-width: 60cqw;
+  margin: 0 auto;
+  gap: 4.4cqw;
+  line-height: 1.7;
+}
+
+/* Title block on the left, GitHub button in the top-right corner. */
+.computer-project__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+
+.computer-project__heading {
+  display: grid;
+  min-width: 0;
+  gap: 1.3cqw;
+}
+
+.computer-project__context,
+.project-block__label,
+.project-stats__label {
+  margin: 0;
+  color: var(--crt-green-dim);
+  font-size: 1.05cqw;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.computer-project__title {
+  margin: 0;
+  font-size: 3.2cqw;
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.computer-project__tags {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-wrap: wrap;
+  color: var(--crt-green-dim);
+  font-size: 1.15cqw;
+}
+
+.computer-project__tags li + li::before {
+  content: "/";
+  margin: 0 0.8cqw;
+  opacity: 0.6;
+}
+
+.computer-project__summary {
+  margin: -1.4cqw 0 0;
+  font-size: 1.45cqw;
+  line-height: 1.75;
+}
+
+/* The problem statement: the first thing to read, set apart by a bright rule. */
+.computer-project__problem {
+  display: grid;
+  padding: 0.6cqw 0 0.6cqw 2.2cqw;
+  border-left: 0.35cqw solid var(--crt-green);
+  gap: 0.9cqw;
+}
+
+.computer-project__problem-title {
+  margin: 0;
+  color: var(--crt-green-dim);
+  font-size: 1.05cqw;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.computer-project__problem-text {
+  margin: 0;
+  font-size: 1.75cqw;
+  font-weight: 700;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* Key numbers: large figures on a rule, no cards. */
+.project-stats {
+  display: grid;
+  margin: 0;
+  padding: 2.8cqw 0;
+  border-block: 0.15cqw solid var(--crt-green-dim);
+  grid-template-columns: repeat(auto-fit, minmax(14cqw, 1fr));
+  gap: 3cqw;
+}
+
+.project-stats__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqw;
+}
+
+.project-stats__value {
+  margin: 0;
+  font-size: 3.6cqw;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  order: -1;
+}
+
+.project-stats__note {
+  margin: 0;
+  color: var(--crt-green-dim);
+  font-size: 1.05cqw;
+  line-height: 1.4;
+}
+
+.computer-project__section {
+  display: grid;
+  grid-template-columns: 4cqw minmax(0, 1fr);
+  column-gap: 1.2cqw;
+}
+
+.computer-project__section-title {
+  display: grid;
+  margin: 0 0 1.8cqw;
+  grid-column: 1 / -1;
+  grid-template-columns: 4cqw minmax(0, 1fr);
+  column-gap: 1.2cqw;
+  align-items: baseline;
+  font-size: 1.6cqw;
+  font-weight: 700;
+}
+
+.computer-project__section-number {
+  color: var(--crt-green-dim);
+  font-size: 1.1cqw;
+  font-weight: 400;
+}
+
+.computer-project__section-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.2cqw;
+  grid-column: 2;
+}
+
+.project-text {
+  margin: 0;
+  font-size: 1.4cqw;
+}
+
+.project-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 1.3cqw;
+  font-size: 1.4cqw;
+}
+
+.project-list li {
+  position: relative;
+  padding-left: 2cqw;
+}
+
+.project-list li::before {
+  content: "›";
+  position: absolute;
+  left: 0.4cqw;
+  color: var(--crt-green-dim);
+}
+
+.project-block__caption {
+  margin: 0;
+  color: var(--crt-green-dim);
+  font-size: 1.1cqw;
+  line-height: 1.45;
+}
+
+.project-steps,
+.project-table,
+.project-bench,
+.project-masks,
+.project-video,
+.project-code {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.2cqw;
+}
+
+/* Step diagram: a left-to-right chain that turns vertical on small screens. */
+.project-steps__list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-items: stretch;
+  gap: 0.6cqw 2.4cqw;
+}
+
+.project-steps__step {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  padding: 1.2cqw 1.3cqw;
+  border: 0.15cqw solid var(--crt-green-dim);
+  border-radius: 0.4cqw;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.5cqw;
+}
+
+.project-steps__step + .project-steps__step::before {
+  content: "→";
+  position: absolute;
+  top: 50%;
+  left: -1.95cqw;
+  color: var(--crt-green-dim);
+  transform: translateY(-50%);
+}
+
+.project-steps__title {
+  font-size: 1.2cqw;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.project-steps__detail {
+  color: var(--crt-green-dim);
+  font-size: 1.02cqw;
+  line-height: 1.35;
+}
+
+.project-steps__options {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 0.3cqw;
+  font-size: 1.05cqw;
+}
+
+.project-steps__options li {
+  padding: 0.2cqw 0.6cqw;
+  border-left: 0.3cqw solid var(--crt-green);
+  background: rgb(125 255 155 / 8%);
+}
+
+.project-timeline {
+  display: grid;
+  margin: 0;
+  padding: 0 0 0 2cqw;
+  border-left: 0.15cqw solid var(--crt-green-dim);
+  list-style: none;
+  gap: 2.2cqw;
+}
+
+.project-timeline li {
+  position: relative;
+  display: grid;
+  gap: 0.2cqw;
+}
+
+.project-timeline li::before {
+  content: "";
+  position: absolute;
+  top: 0.7cqw;
+  left: -2.55cqw;
+  width: 0.9cqw;
+  height: 0.9cqw;
+  border-radius: 50%;
+  background: var(--crt-green);
+}
+
+.project-timeline__title {
+  font-size: 1.3cqw;
+  font-weight: 700;
+}
+
+.project-timeline__detail {
+  font-size: 1.3cqw;
+}
+
+/* Tables: rules only, numbers right-aligned. */
+.project-table table,
+.project-bench__metric {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 1.25cqw;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-table caption {
+  margin-bottom: 0.6cqw;
+  text-align: start;
+}
+
+.project-table th,
+.project-table td {
+  padding: 0.9cqw 1.4cqw 0.9cqw 0;
+  border-bottom: 0.12cqw solid rgb(125 255 155 / 25%);
+  text-align: start;
+  vertical-align: top;
+}
+
+.project-table thead th {
+  color: var(--crt-green-dim);
+  font-size: 1.05cqw;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.project-table tbody th {
+  width: 34%;
+  font-weight: 700;
+}
+
+/* Benchmark: one small bar table per metric, two per row. */
+.project-bench__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3.2cqw 4cqw;
+}
+
+.project-bench__metric caption {
+  display: grid;
+  margin-bottom: 0.5cqw;
+  font-size: 1.25cqw;
+  font-weight: 700;
+  text-align: start;
+}
+
+.project-bench__hint {
+  color: var(--crt-green-dim);
+  font-size: 1cqw;
+  font-weight: 400;
+}
+
+.project-bench__metric th,
+.project-bench__metric td {
+  padding: 0.6cqw 0;
+  font-size: 1.1cqw;
+  font-weight: 400;
+  text-align: start;
+}
+
+.project-bench__metric th {
+  width: 42%;
+  vertical-align: bottom;
+  padding-right: 1cqw;
+  overflow: hidden;
+  color: var(--crt-green-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-bench__cell {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.3cqw;
+}
+
+.project-bench__bar {
+  display: block;
+  height: 0.8cqw;
+  background: rgb(125 255 155 / 8%);
+}
+
+.project-bench__bar > span {
+  display: block;
+  height: 100%;
+  background: rgb(125 255 155 / 40%);
+  transform-origin: left;
+  animation: project-bar-grow 600ms ease-out both;
+}
+
+.project-bench__metric tr[data-best] th,
+.project-bench__metric tr[data-best] .project-bench__value {
+  color: var(--crt-green);
+  font-weight: 700;
+}
+
+.project-bench__metric tr[data-best] .project-bench__bar > span {
+  background: var(--crt-green);
+}
+
+.project-bench__value {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.project-bench__best {
+  font-size: 0.95cqw;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@keyframes project-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.project-masks__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3.4cqw;
+}
+
+.project-masks__item {
+  display: grid;
+  gap: 0.6cqw;
+}
+
+.project-masks__svg {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.project-masks__frame {
+  fill: rgb(125 255 155 / 6%);
+}
+
+.project-masks__cells {
+  fill: var(--crt-green);
+  opacity: 0.85;
+}
+
+.project-masks__name {
+  font-size: 1.1cqw;
+  font-weight: 700;
+}
+
+/* Looping clip: keeps its own colours, framed by a thin rule. */
+.project-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0.15cqw solid var(--crt-green-dim);
+  background: #0d1117;
+}
+
+.project-video__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2cqw;
+}
+
+.project-video__toggle {
+  min-width: 44px;
+  min-height: 32px;
+  padding: 0.3cqw 1.2cqw;
+  border: 0.15cqw solid var(--crt-green-dim);
+  border-radius: 0.4cqw;
+  color: var(--crt-green);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.05cqw;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow: inherit;
+}
+
+.project-video__toggle:hover,
+.project-video__toggle:focus-visible {
+  border-color: var(--crt-green);
+  background: rgb(125 255 155 / 12%);
+}
+
+.project-code pre {
+  margin: 0;
+  padding: 1.6cqw 2cqw;
+  overflow-x: auto;
+  border-left: 0.3cqw solid var(--crt-green-dim);
+  background: rgb(0 0 0 / 35%);
+  font-size: 1.1cqw;
+  line-height: 1.5;
+  scrollbar-color: var(--crt-green-dim) transparent;
+}
+
+.project-code pre:focus-visible {
+  outline: 0.15cqw solid var(--crt-green);
+}
+
+/* Tech stack under the title. */
+.computer-project__chips {
+  display: flex;
+  margin: 0.6cqw 0 0;
+  padding: 0;
+  list-style: none;
+  flex-wrap: wrap;
+  gap: 0.9cqw;
+}
+
+.computer-project__chip {
+  padding: 0.4cqw 1.1cqw;
+  border: 0.12cqw solid rgb(125 255 155 / 45%);
+  border-radius: 0.4cqw;
+  font-size: 1.1cqw;
+}
+
+.computer-project__repo {
+  display: grid;
+  width: 4.6cqw;
+  min-width: 44px;
+  height: 4.6cqw;
+  min-height: 44px;
+  margin-top: 0.4cqw;
+  flex: none;
+  border: 0.18cqw solid var(--crt-green);
+  border-radius: 1cqw;
+  color: var(--crt-green);
+  background: rgb(0 30 10 / 50%);
+  place-items: center;
+}
+
+a.computer-project__repo:hover {
+  background: rgb(125 255 155 / 16%);
+}
+
+.computer-project__repo[data-pending] {
+  border-style: dashed;
+  border-color: var(--crt-green-dim);
+  color: var(--crt-green-dim);
+  cursor: default;
+}
+
+.computer-project__repo-icon {
+  width: 60%;
+  height: 60%;
+  fill: currentColor;
+  filter: drop-shadow(0 0 0.3cqw rgb(125 255 155 / 55%));
+}
+
 .computer-projects {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1615,6 +2503,22 @@ a {
   color: var(--crt-green-dim);
 }
 
+.computer-resume__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+
+.computer-resume ul.computer-resume__socials {
+  display: flex;
+  gap: 1.2cqw;
+}
+
+.computer-resume .computer-resume__socials li + li {
+  margin-top: 0;
+}
+
 .computer-resume section {
   margin-top: 1.6cqw;
 }
@@ -1640,6 +2544,26 @@ a {
 .computer-resume li p {
   margin-top: 0.4cqw;
   color: var(--crt-green-dim);
+}
+
+.computer-resume ul.computer-resume__points {
+  margin-top: 0.4cqw;
+  color: var(--crt-green-dim);
+}
+
+.computer-resume__points li {
+  position: relative;
+  padding-left: 1.4em;
+}
+
+.computer-resume__points li::before {
+  position: absolute;
+  left: 0;
+  content: '>';
+}
+
+.computer-resume .computer-resume__points li + li {
+  margin-top: 0.4cqw;
 }
 
 .computer-resume__download {
@@ -1685,6 +2609,178 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .computer-screen__body {
+    padding: 3.4cqw 3.6cqw 5cqw;
+  }
+
+  .computer-project {
+    max-width: none;
+    gap: 7cqw;
+    line-height: 1.65;
+  }
+
+  .computer-project__heading {
+    gap: 1.8cqw;
+  }
+
+  .computer-project__summary {
+    margin-top: -2.4cqw;
+  }
+
+  .computer-project__problem {
+    padding-left: 3cqw;
+    gap: 1.4cqw;
+  }
+
+  .project-stats {
+    padding: 4cqw 0;
+    gap: 4cqw;
+  }
+
+  .computer-project__section-body,
+  .project-list {
+    gap: 3cqw;
+  }
+
+  .project-timeline {
+    gap: 3.6cqw;
+    padding-left: 3.4cqw;
+  }
+
+  .project-timeline li::before {
+    left: -4.3cqw;
+    width: 1.6cqw;
+    height: 1.6cqw;
+  }
+
+  .project-table th,
+  .project-table td {
+    padding-block: 1.6cqw;
+  }
+
+  .computer-project-list {
+    max-width: none;
+  }
+
+  .computer-project-row {
+    padding: 3cqw 2.6cqw;
+    gap: 3.4cqw;
+  }
+
+  .computer-project-row__icon {
+    width: 5.4cqw;
+    height: 5.4cqw;
+  }
+
+  .computer-project-row__title {
+    font-size: 2.7cqw;
+  }
+
+  .computer-project-row__tagline {
+    font-size: 2.2cqw;
+  }
+
+  .computer-project-row__arrow {
+    width: 3.4cqw;
+    height: 3.4cqw;
+  }
+
+  .computer-project__repo {
+    width: 9cqw;
+    height: 9cqw;
+  }
+
+  .computer-project__title {
+    font-size: 4.6cqw;
+  }
+
+  .computer-project__summary {
+    font-size: 2.5cqw;
+  }
+
+  .computer-project__problem-title {
+    font-size: 2.1cqw;
+  }
+
+  .computer-project__problem-text {
+    font-size: 2.8cqw;
+  }
+
+  .computer-project__context,
+  .project-block__label,
+  .project-stats__label,
+  .computer-project__tags,
+  .project-stats__note,
+  .project-block__caption,
+  .project-steps__detail,
+  .project-steps__options,
+  .project-bench__hint,
+  .project-bench__best,
+  .project-video__toggle,
+  .project-masks__name,
+  .project-table thead th,
+  .computer-project__section-number {
+    font-size: 2.1cqw;
+  }
+
+  .project-text,
+  .project-list,
+  .project-timeline__title,
+  .project-timeline__detail,
+  .project-table table,
+  .project-bench__metric caption,
+  .project-bench__metric th,
+  .project-bench__metric td,
+  .project-steps__title,
+  .project-code pre,
+  .computer-project__chip,
+  .computer-project__section-title {
+    font-size: 2.4cqw;
+  }
+
+  .project-stats__value {
+    font-size: 6cqw;
+  }
+
+  .project-stats {
+    grid-template-columns: repeat(auto-fit, minmax(24cqw, 1fr));
+  }
+
+  .computer-project__section {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.6cqw;
+  }
+
+  .computer-project__section-title {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.6cqw;
+  }
+
+  .computer-project__section-body {
+    grid-column: 1;
+  }
+
+  .project-steps__list {
+    flex-direction: column;
+    gap: 3cqw;
+  }
+
+  .project-steps__step + .project-steps__step::before {
+    content: "↓";
+    top: -2.9cqw;
+    left: 1.6cqw;
+    transform: none;
+  }
+
+  .project-bench__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-bench__bar {
+    height: 1.4cqw;
+  }
+
+
   .computer-card h3,
   .computer-resume__name {
     font-size: 3cqw;
@@ -1697,7 +2793,43 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .computer-layer,
-  .computer-monitor {
+  .computer-monitor,
+  .project-bench__bar > span {
     animation: none;
+  }
+}
+
+/*
+ * "[Back to Home]" label that follows the mouse over the area around an
+ * experience, where a click returns to the room (useBackToHomeHint).
+ */
+.back-to-home-hint {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.3rem;
+  color: var(--color-text);
+  background: rgb(12 10 8 / 88%);
+  box-shadow: 0 0.35rem 1rem rgb(0 0 0 / 45%);
+  font-family: Montserrat, ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease-out;
+}
+
+.back-to-home-hint[data-visible="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-home-hint {
+    transition: none;
   }
 }

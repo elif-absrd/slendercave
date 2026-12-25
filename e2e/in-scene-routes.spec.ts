@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 type InputMode = 'cursor' | 'finger';
 
 type RouteFixture = Readonly<{
-  path: '/me' | '/computer' | '/projects' | '/resume' | '/games' | '/basketball';
+  path: '/me' | '/computer' | '/projects' | '/projects/cloudarmour' | '/resume' | '/games' | '/basketball';
   regionName: string;
 }>;
 
@@ -11,6 +11,7 @@ const routeFixtures: readonly RouteFixture[] = [
   { path: '/me', regionName: 'About and Skills' },
   { path: '/computer', regionName: 'Computer' },
   { path: '/projects', regionName: 'Projects' },
+  { path: '/projects/cloudarmour', regionName: 'Projects' },
   { path: '/resume', regionName: 'Resume' },
   { path: '/games', regionName: 'User-created arcade games' },
   { path: '/basketball', regionName: 'Basketball' },
@@ -163,7 +164,11 @@ const verifyDirectRoutes = (): void => {
         await expect(page.getByRole('button', { name: 'Back to room' })).toHaveCount(0);
         await page.mouse.click(40, 200);
       } else {
-        await page.getByRole('button', { name: 'Back to room' }).click();
+        // Panels have no Back button; tapping the room just above the panel closes it.
+        await expect(page.getByRole('button', { name: 'Back to room' })).toHaveCount(0);
+        const backdrop = await page.getByTestId('in-scene-backdrop').boundingBox();
+        if (backdrop === null) throw new Error('Expected the in-scene backdrop to be visible.');
+        await page.mouse.click(backdrop.x + backdrop.width / 2, backdrop.y + 6);
       }
 
       await expect(page).toHaveURL(/\/$/);
@@ -288,6 +293,14 @@ const verifyComputerRoutes = (): void => {
     await expect(page).toHaveURL(/\/projects$/);
     await expect(page.getByRole('region', { name: 'Projects' })).toBeVisible();
 
+    // Each project has its own page; browser Back returns to the list.
+    await page.getByRole('button', { name: /CloudArmour/ }).click();
+    await expect(page).toHaveURL(/\/projects\/cloudarmour$/);
+    await expect(page.getByRole('article', { name: 'CloudArmour' })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/projects$/);
+    await expect(page.getByRole('list', { name: 'Project list' })).toBeVisible();
+
     await page.goBack();
     await expect(page).toHaveURL(/\/computer$/);
     await expect(page.getByRole('region', { name: 'Computer' })).toBeVisible();
@@ -300,6 +313,132 @@ const verifyComputerRoutes = (): void => {
   });
 };
 
+const verifySnake = (mode: InputMode): void => {
+  test(`${mode} plays Snake inside the cabinet and keeps the best score`, async ({ page }) => {
+    const pageErrors: Error[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error));
+
+    await page.goto('/games');
+    await page.evaluate(() => {
+      (globalThis as unknown as { localStorage: Storage }).localStorage.setItem(
+        'basement.highscore.snake',
+        '5',
+      );
+    });
+    await page.reload();
+    await expect(page.getByText('Best: 5')).toBeVisible();
+
+    if (mode === 'cursor') {
+      // Keyboard only: Enter plays the highlighted first game.
+      await expect(page.getByRole('heading', { name: 'User-created arcade games' })).toBeFocused();
+      await page.keyboard.press('Enter');
+    } else {
+      await page.getByRole('button', { name: 'Snake', exact: true }).tap();
+    }
+    await expect(page).toHaveURL(/\/games\/snake$/);
+    const board = page.getByRole('application', { name: 'Snake game board' });
+    await expect(board).toBeFocused();
+    await expect(page.getByTestId('arcade-game-best')).toHaveText('Best 5');
+    await expect(page.locator('.arcade-game__canvas')).toBeVisible();
+
+    // Start, then leave the snake to run into the wall.
+    if (mode === 'cursor') {
+      await page.keyboard.press('Space');
+    } else {
+      await board.tap();
+    }
+    await expect(page.locator('.arcade-game__stage')).toHaveAttribute('data-phase', 'playing');
+    await expect(page.getByText(/^Game over · Score \d+$/)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText('Press Space or tap to play again')).toBeVisible();
+
+    // Esc goes back to the list, and clicking outside the cabinet leaves the arcade.
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/\/games$/);
+    await expect(page.getByRole('list', { name: 'User-created games' })).toBeVisible();
+    await page.getByRole('button', { name: 'Snake', exact: true }).click();
+    await expect(page).toHaveURL(/\/games\/snake$/);
+    await page.mouse.click(4, 4);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.arcade-terminal-layer')).toHaveCount(0);
+    expect(pageErrors).toHaveLength(0);
+  });
+};
+
+const verifyBreakoutAndBat = (mode: InputMode): void => {
+  test(`${mode} plays Breakout and Basement Bat inside the cabinet`, async ({ page }) => {
+    const pageErrors: Error[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error));
+    const stage = page.locator('.arcade-game__stage');
+    const press = async (board: Locator) => {
+      if (mode === 'cursor') {
+        await page.keyboard.press('Space');
+      } else {
+        await board.tap();
+      }
+    };
+
+    await page.goto('/games');
+    if (mode === 'cursor') {
+      // Keyboard only: Down moves the highlight, Enter plays.
+      await expect(page.getByRole('heading', { name: 'User-created arcade games' })).toBeFocused();
+      await page.keyboard.press('ArrowDown');
+      await expect(page.getByRole('button', { name: 'Breakout', exact: true })).toHaveAttribute(
+        'aria-current',
+        'true',
+      );
+      await page.keyboard.press('Enter');
+    } else {
+      await page.getByRole('button', { name: 'Breakout', exact: true }).tap();
+    }
+    await expect(page).toHaveURL(/\/games\/breakout$/);
+    const breakout = page.getByRole('application', { name: 'Breakout game board' });
+    await expect(breakout).toBeFocused();
+    await expect(breakout).toHaveAttribute('data-lives', '3');
+    await press(breakout);
+    await expect(stage).toHaveAttribute('data-phase', 'playing');
+    await expect(breakout).toHaveAttribute('data-ball', 'moving');
+
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/\/games$/);
+    await page.getByRole('button', { name: 'Basement Bat', exact: true }).click();
+    await expect(page).toHaveURL(/\/games\/basement-bat$/);
+    const bat = page.getByRole('application', { name: 'Basement Bat game board' });
+    await expect(bat).toBeFocused();
+    await press(bat);
+    await expect(stage).toHaveAttribute('data-phase', 'playing');
+    // Without more flaps the bat drops to the floor.
+    await expect(page.getByText('Game over · Score 0')).toBeVisible({ timeout: 10_000 });
+
+    await page.mouse.click(4, 4);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('.arcade-terminal-layer')).toHaveCount(0);
+    expect(pageErrors).toHaveLength(0);
+  });
+};
+
+const verifyBackToHomeHint = (): void => {
+  for (const path of ['/games', '/games/snake', '/computer', '/me', '/basketball']) {
+    test(`hovering outside ${path} shows [Back to Home] and clicking goes home`, async ({ page }) => {
+      await page.goto(path);
+      const hint = page.getByTestId('back-to-home-hint');
+      await expect(hint).toHaveAttribute('data-visible', 'false');
+      await expect(page).toHaveURL(new RegExp(`${path.replace(/\//g, '\\/')}$`));
+
+      // The left edge of the screen is outside every experience.
+      await page.mouse.move(12, 400);
+      await page.mouse.move(14, 402);
+      await expect(hint).toHaveAttribute('data-visible', 'true');
+      await expect(hint).toHaveText('[Back to Home]');
+      await expect(hint).toHaveCSS('font-family', /Montserrat/);
+      await expect(hint).toHaveCSS('opacity', '1');
+
+      await page.mouse.click(14, 402);
+      await expect(page).toHaveURL(/\/$/);
+      await expect(hint).toHaveCount(0);
+    });
+  }
+};
+
 test.describe('desktop in-scene routes', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
   verifyDirectRoutes();
@@ -307,6 +446,9 @@ test.describe('desktop in-scene routes', () => {
   verifyComputerRoutes();
   verifyEscapeFromGames();
   verifyBasketballThrowAndCleanup('cursor');
+  verifySnake('cursor');
+  verifyBreakoutAndBat('cursor');
+  verifyBackToHomeHint();
 });
 
 test.describe('touch in-scene routes', () => {
@@ -320,4 +462,6 @@ test.describe('touch in-scene routes', () => {
   verifyComputerRoutes();
   verifyEscapeFromGames();
   verifyBasketballThrowAndCleanup('finger');
+  verifySnake('finger');
+  verifyBreakoutAndBat('finger');
 });

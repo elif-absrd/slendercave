@@ -51,3 +51,5 @@ export const selectEndBasketballSession = (state: SceneStore) =>
   state.endBasketballSession;
 export const selectOpenComputerApp = (state: SceneStore) => state.openComputerApp;
 export const selectExitToRoom = (state: SceneStore) => state.exitToRoom;
+export const selectOpenArcadeGame = (state: SceneStore) => state.openArcadeGame;
+export const selectOpenComputerProject = (state: SceneStore) => state.openComputerProject;

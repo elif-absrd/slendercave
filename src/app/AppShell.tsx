@@ -6,6 +6,7 @@ import { BasketballRoomLayer } from '../features/basketball/components/Basketbal
 import { ArcadeContent } from '../features/arcade/components/ArcadeContent';
 import { ChessPlaceholderDialog } from '../features/content/components/ChessPlaceholderDialog';
 import { ComputerContent } from '../features/computer/components/ComputerContent';
+import { InSceneContentLayer } from '../features/content/components/InSceneContentLayer';
 import { InSceneContentSurface } from '../features/content/components/InSceneContentSurface';
 import { FocusRegistryProvider } from '../features/navigation/components/FocusRegistryProvider';
 import { FocusRestoration } from '../features/navigation/components/FocusRestoration';
@@ -21,7 +22,9 @@ import {
   selectCanNavigateBack,
   selectCloseActiveExperience,
   selectExitToRoom,
+  selectOpenArcadeGame,
   selectOpenComputerApp,
+  selectOpenComputerProject,
   selectFocusRestoreHotspotId,
   selectHasActiveExperience,
   selectSceneTransition,
@@ -41,6 +44,8 @@ function AppShellContent() {
   const closeActiveExperience = useSceneStore(selectCloseActiveExperience);
   const exitToRoom = useSceneStore(selectExitToRoom);
   const openComputerApp = useSceneStore(selectOpenComputerApp);
+  const openArcadeGame = useSceneStore(selectOpenArcadeGame);
+  const openComputerProject = useSceneStore(selectOpenComputerProject);
   const canNavigateBack = useSceneStore(selectCanNavigateBack);
   const focusRestoreHotspotId = useSceneStore(selectFocusRestoreHotspotId);
   const { registerFallback, registerHotspot } = useFocusRegistry();
@@ -66,12 +71,9 @@ function AppShellContent() {
     return () => document.removeEventListener('keydown', handleEscape);
   }, [canNavigateBack, closeActiveExperience]);
   const inSceneContent = activeExperience.kind === 'character' ? (
-    <CharacterContentDialog onRequestClose={closeActiveExperience} />
+    <CharacterContentDialog />
   ) : activeExperience.kind === 'chess-placeholder' ? (
-    <ChessPlaceholderDialog
-      messageKey={activeExperience.messageKey}
-      onRequestClose={closeActiveExperience}
-    />
+    <ChessPlaceholderDialog messageKey={activeExperience.messageKey} />
   ) : null;
 
   return (
@@ -99,31 +101,23 @@ function AppShellContent() {
             registerHotspot={registerHotspot}
             onTransformChange={setSceneViewportTransform}
           />
-          {sceneTransition.kind === 'pending' && canNavigateBack ? (
-            <button
-              type="button"
-              className="scene-transition-back"
-              onClick={closeActiveExperience}
-            >
-              Back to room
-            </button>
-          ) : null}
         </main>
       </div>
       {activeExperience.kind !== 'none' ? (
         <ErrorBoundary
           key={activeExperience.kind === 'chess-placeholder'
             ? `${activeExperience.kind}:${activeExperience.messageKey}`
-            : activeExperience.kind}
+            : activeExperience.kind === 'arcade'
+              ? `arcade:${activeExperience.game ?? 'list'}`
+              : activeExperience.kind}
           diagnosticCode="FEATURE_EXPERIENCE_RENDER_FAILURE"
           fallback={(error) => sceneElement === null
             ? null
             : createPortal(
-                <div className="in-scene-content-layer in-scene-content-layer--room">
+                <InSceneContentLayer onRequestClose={closeActiveExperience}>
                   <InSceneContentSurface
                     title="Experience unavailable"
                     titleId="experience-error-title"
-                    onRequestClose={closeActiveExperience}
                   >
                     <ErrorFallback
                       title="This experience could not load"
@@ -132,15 +126,15 @@ function AppShellContent() {
                       error={error}
                     />
                   </InSceneContentSurface>
-                </div>,
+                </InSceneContentLayer>,
                 sceneElement,
               )}
         >
           {inSceneContent !== null && sceneElement !== null
             ? createPortal(
-                <div className="in-scene-content-layer in-scene-content-layer--room">
+                <InSceneContentLayer onRequestClose={closeActiveExperience}>
                   {inSceneContent}
-                </div>,
+                </InSceneContentLayer>,
                 sceneElement,
               )
             : null}
@@ -148,7 +142,9 @@ function AppShellContent() {
             ? createPortal(
                 <ComputerContent
                   app={activeExperience.app}
+                  {...(activeExperience.project === undefined ? {} : { project: activeExperience.project })}
                   onOpenApp={openComputerApp}
+                  onOpenProject={openComputerProject}
                   onBack={closeActiveExperience}
                   onExit={exitToRoom}
                 />,
@@ -157,7 +153,11 @@ function AppShellContent() {
             : null}
           {activeExperience.kind === 'arcade'
             ? createPortal(
-                <ArcadeContent onRequestClose={closeActiveExperience} />,
+                <ArcadeContent
+                  {...(activeExperience.game === undefined ? {} : { game: activeExperience.game })}
+                  onOpenGame={openArcadeGame}
+                  onRequestClose={exitToRoom}
+                />,
                 document.body,
               )
             : null}

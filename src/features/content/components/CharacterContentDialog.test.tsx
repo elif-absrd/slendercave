@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import {
   profileRegistry,
@@ -10,18 +10,13 @@ import { CharacterContentDialog } from './CharacterContentDialog';
 
 function CharacterContentHarness({
   content,
-  onRequestClose,
 }: Readonly<{
   content?: ProfileContent;
-  onRequestClose: () => void;
 }>) {
   return (
     <>
       <main>Basement scene</main>
-      <CharacterContentDialog
-        onRequestClose={onRequestClose}
-        {...(content === undefined ? {} : { content })}
-      />
+      <CharacterContentDialog {...(content === undefined ? {} : { content })} />
     </>
   );
 }
@@ -49,7 +44,7 @@ if (!finalProfile.ok) throw new Error('Invalid final profile test fixture.');
 
 describe('CharacterContentDialog', () => {
   it('renders one named in-scene surface with separately headed placeholder sections', () => {
-    render(<CharacterContentHarness onRequestClose={vi.fn()} />);
+    render(<CharacterContentHarness />);
 
     expect(
       screen.getByRole('region', { name: 'About and Skills' }),
@@ -71,14 +66,8 @@ describe('CharacterContentDialog', () => {
     expect(screen.getByRole('heading', { name: 'About and Skills' })).toHaveFocus();
   });
 
-  it('keeps the same named surface and Back contract for final replacement content', () => {
-    const onRequestClose = vi.fn();
-    render(
-      <CharacterContentHarness
-        content={finalProfile.value}
-        onRequestClose={onRequestClose}
-      />,
-    );
+  it('keeps the same named surface without a Back button for final replacement content', () => {
+    render(<CharacterContentHarness content={finalProfile.value} />);
 
     expect(
       screen.getByRole('region', { name: 'About and Skills' }),
@@ -94,7 +83,6 @@ describe('CharacterContentDialog', () => {
     expect(screen.getByText('A final biography.')).toBeVisible();
     expect(screen.getByText('TypeScript')).toBeVisible();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Back to room' }));
-    expect(onRequestClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: /back/i })).not.toBeInTheDocument();
   });
 });

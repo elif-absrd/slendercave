@@ -6,12 +6,10 @@ import { InSceneContentSurface } from './InSceneContentSurface';
 
 export type CharacterContentDialogProps = Readonly<{
   content?: ProfileContent;
-  onRequestClose: () => void;
 }>;
 
 export function CharacterContentDialog({
   content = profileRegistry,
-  onRequestClose,
 }: CharacterContentDialogProps) {
   const aboutHeadingId = `profile-${content.about.id}-heading`;
   const skillsHeadingId = `profile-${content.skills.id}-heading`;
@@ -20,7 +18,6 @@ export function CharacterContentDialog({
     <InSceneContentSurface
       title="About and Skills"
       titleId="character-content-title"
-      onRequestClose={onRequestClose}
     >
       <div className="profile-content">
         <section

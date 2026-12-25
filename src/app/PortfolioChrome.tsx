@@ -89,7 +89,7 @@ export function PortfolioChrome({
   return (
     <header className="portfolio-chrome">
       <div className="portfolio-chrome__brand" aria-label="Basement portfolio home">
-        basement.
+        slendercave.
       </div>
       <nav className="portfolio-chrome__navigation" aria-label="Portfolio experiences">
         {chromeHotspots.map((hotspot) => (

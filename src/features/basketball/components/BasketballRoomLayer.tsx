@@ -8,6 +8,7 @@ import {
 } from 'react';
 
 import basketballImageUrl from '../../../assets/basketball/basketball.webp';
+import { useBackToHomeHint } from '../../shared/components/BackToHomeHint';
 import type { SceneViewportTransform } from '../../scene/model/viewportTransform';
 import {
   basketballGameConfig,
@@ -71,6 +72,8 @@ export function BasketballRoomLayer({
   const layerRef = useRef<HTMLElement>(null);
   const ballRef = useRef<HTMLButtonElement>(null);
   const closeRequestedRef = useRef(false);
+  const backToHome = useBackToHomeHint();
+  const { showAt: showBackToHome, hide: hideBackToHome } = backToHome;
   const dragRef = useRef<{
     pointerId: number;
     grabOffsetY: number;
@@ -112,12 +115,25 @@ export function BasketballRoomLayer({
     const layer = layerRef.current;
     const scene = layer?.parentElement;
     if (layer == null || scene == null) return;
+    const outsideLayer = (event: Event) =>
+      event.target instanceof Node && !layer.contains(event.target);
     const handleClick = (event: MouseEvent) => {
-      if (event.target instanceof Node && !layer.contains(event.target)) requestClose();
+      if (outsideLayer(event)) requestClose();
+    };
+    const handlePointerMove = (event: globalThis.PointerEvent) => {
+      if (event.pointerType !== 'touch' && outsideLayer(event)) {
+        showBackToHome(event.clientX, event.clientY);
+      }
     };
     scene.addEventListener('click', handleClick);
-    return () => scene.removeEventListener('click', handleClick);
-  }, [requestClose]);
+    scene.addEventListener('pointermove', handlePointerMove);
+    scene.addEventListener('pointerleave', hideBackToHome);
+    return () => {
+      scene.removeEventListener('click', handleClick);
+      scene.removeEventListener('pointermove', handlePointerMove);
+      scene.removeEventListener('pointerleave', hideBackToHome);
+    };
+  }, [hideBackToHome, requestClose, showBackToHome]);
 
   /** Starts the clock on the first touch; after time is up, the next touch starts a new round. */
   const startRound = () => {
@@ -315,7 +331,9 @@ export function BasketballRoomLayer({
         data-testid="basketball-backdrop"
         aria-hidden="true"
         onClick={requestClose}
+        {...backToHome.handlers}
       />
+      {backToHome.label}
       <div
         className="basketball-room-layer__hud"
         style={{ left: `${scoreAnchor.x}px`, top: `${scoreAnchor.y}px` }}

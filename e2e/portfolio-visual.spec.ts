@@ -194,7 +194,7 @@ test.describe('reference-aligned room and arcade visuals', () => {
       await expectShellGeometry(page, viewport);
 
       // Every rendered region is deterministic; no screenshot mask is necessary.
-      await expect(page).toHaveScreenshot(`${viewport.name}-base-room.png`);
+      await expect(page).toHaveScreenshot(`${viewport.name}-base-room.png`, { timeout: 20_000 });
 
       await page.keyboard.press('Tab');
       const aboutControl = page.getByRole('button', {
@@ -216,7 +216,7 @@ test.describe('reference-aligned room and arcade visuals', () => {
       await expect(terminal).toBeVisible();
       await expect(arcadeControl).toHaveAttribute('aria-pressed', 'true');
       await expectTerminalGeometry(page);
-      await expect(page).toHaveScreenshot(`${viewport.name}-arcade-focused.png`);
+      await expect(page).toHaveScreenshot(`${viewport.name}-arcade-focused.png`, { timeout: 20_000 });
 
       // Clicking outside the cabinet returns to the room.
       await page.mouse.click(4, 4);

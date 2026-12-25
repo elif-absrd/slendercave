@@ -1,46 +1,31 @@
-import {
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  type ReactNode,
-} from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
+
+export const IN_SCENE_CLOSE_HINT = 'Click outside or press Esc to close';
 
 export type InSceneContentSurfaceProps = Readonly<{
   title: string;
   titleId: string;
-  onRequestClose: () => void;
   children: ReactNode;
-  backLabel?: string;
   context?: 'room' | 'monitor';
 }>;
 
 /**
  * A named, non-modal content region rendered inside the persistent scene.
  * Focus enters at the heading, but remains free to move back into the room.
+ * There is no Back button: the surrounding layer closes it on an outside click,
+ * and Escape or browser Back also close it.
  */
 export function InSceneContentSurface({
   title,
   titleId,
-  onRequestClose,
   children,
-  backLabel = 'Back to room',
   context = 'room',
 }: InSceneContentSurfaceProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const closeRequestedRef = useRef(false);
 
   useLayoutEffect(() => {
     titleRef.current?.focus();
   }, []);
-
-  const requestClose = useCallback(() => {
-    if (closeRequestedRef.current) {
-      return;
-    }
-
-    closeRequestedRef.current = true;
-    onRequestClose();
-  }, [onRequestClose]);
 
   return (
     <section
@@ -52,13 +37,7 @@ export function InSceneContentSurface({
         <h2 ref={titleRef} id={titleId} tabIndex={-1}>
           {title}
         </h2>
-        <button
-          type="button"
-          className="in-scene-content-surface__back"
-          onClick={requestClose}
-        >
-          {backLabel}
-        </button>
+        <p className="in-scene-content-surface__close-hint">{IN_SCENE_CLOSE_HINT}</p>
       </header>
       <div className="in-scene-content-surface__scroll-region">
         {children}

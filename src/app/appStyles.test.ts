@@ -107,13 +107,14 @@ describe('responsive and accessible application styling', () => {
     );
   });
 
-  it('keeps in-scene content scrollable with a visible Back control', () => {
+  it('keeps in-scene content scrollable and closable by clicking around it', () => {
     expect(stylesheet).toMatch(
       /\.in-scene-content-surface__scroll-region\s*\{[^}]*overflow:\s*auto;/s,
     );
     expect(stylesheet).toMatch(
-      /\.in-scene-content-surface__back\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px;/s,
+      /\.in-scene-content-layer\s*\{[^}]*cursor:\s*pointer;[^}]*pointer-events:\s*auto;/s,
     );
+    expect(stylesheet).not.toMatch(/\.in-scene-content-surface__back\s*\{|\.scene-transition-back\s*\{/);
   });
 
   it('renders basketball as a projected interaction layer over the storeroom', () => {
